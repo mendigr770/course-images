@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SpeedRead Click</title>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Assistant:wght@400;600;700;800&family=Rubik:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* מעטפת משותפת למוצרים הנוספים של SpeedRead. עיצוב בוגר, לא תינוקי. */
+:root{
+  --ink:#1d2b36; --ink2:#4a5b68; --muted:#7d8c97; --line:#dfe6ea; --bg:#f3f6f6; --card:#fff;
+  --good:#2fa36b; --good-s:#e3f5ec; --bad:#d9534f; --bad-s:#fbe9e8; --gold:#e8b931;
+  --a:#2f7f86; --a-s:#e2f1f2; --a-d:#1f5f65;
+  --r:18px; --sh:0 1px 2px rgba(29,43,54,.06),0 8px 24px -12px rgba(29,43,54,.22);
+  --en:'Andika','Varela Round',sans-serif; --he:'Assistant',sans-serif; --hd:'Rubik',sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:var(--he);color:var(--ink);background:var(--bg);
+  background-image:radial-gradient(rgba(29,43,54,.07) 1px,transparent 1px);background-size:22px 22px;
+  direction:rtl;display:flex;flex-direction:column;min-height:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.en{font-family:var(--en);direction:ltr;unicode-bidi:isolate}
+
+/* כותרת */
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;display:flex;align-items:center;gap:10px;
+  padding:10px 16px;min-height:58px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.brand .logo{font:800 13px/1 var(--hd);letter-spacing:.04em;background:rgba(255,255,255,.12);padding:6px 9px;border-radius:8px;white-space:nowrap}
+.brand .logo b{color:var(--gold)}
+.brand .pname{font:800 17px/1.15 var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .pname small{display:block;font:600 12px var(--he);opacity:.7}
+.tbtn{height:38px;min-width:38px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.1);display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px;white-space:nowrap}
+.tbtn:hover{background:rgba(255,255,255,.18)}
+.tbtn svg{width:19px;height:19px}
+@media (max-width:430px){.tbtn .lbl{display:none}.tbtn{padding:0}.brand .logo{display:none}}
+
+main{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:18px 16px 28px}
+.screen{display:none}.screen.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+h1.ttl{font:900 clamp(22px,4vw,30px)/1.2 var(--hd);margin:4px 0 6px}
+p.sub{color:var(--ink2);margin:0 0 16px;font-size:16px;line-height:1.55}
+
+/* פס התקדמות */
+.bar{height:10px;background:#e6ecef;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--a);border-radius:99px;transition:width .4s}
+
+/* כרטיסים */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:14px;
+  background:var(--a);color:#fff;font:800 16px var(--hd);box-shadow:0 3px 0 var(--a-d)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--a-d)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.good{background:var(--good);box-shadow:0 3px 0 #1f7a4e}
+.spk{width:56px;height:56px;border-radius:50%;background:var(--a);color:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 0 var(--a-d);flex-shrink:0}
+.spk svg{width:26px;height:26px}
+.spk.sm{width:40px;height:40px;box-shadow:0 3px 0 var(--a-d)}.spk.sm svg{width:19px;height:19px}
+.spk.playing{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+
+/* טאבים של תחנות */
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;height:42px;padding:0 14px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:15px;display:flex;align-items:center;gap:7px;color:var(--ink2)}
+.tab .n{width:22px;height:22px;border-radius:50%;background:var(--a-s);color:var(--a-d);font:800 12px/22px var(--hd);text-align:center}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab.on .n{background:var(--gold);color:var(--ink)}
+.tab.done .n{background:var(--good);color:#fff}
+
+/* אפשרויות תשובה */
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+@media (min-width:760px){.opts.four{grid-template-columns:repeat(4,1fr)}}
+.opt{min-height:74px;border-radius:16px;background:#fff;border:2px solid var(--line);font:700 clamp(24px,4.5vw,32px) var(--en);direction:ltr;box-shadow:0 3px 0 var(--line);transition:.15s}
+.opt:hover{border-color:var(--a)}
+.opt.ok{background:var(--good-s);border-color:var(--good);box-shadow:0 3px 0 var(--good)}
+.opt.no{background:var(--bad-s);border-color:var(--bad);box-shadow:0 3px 0 var(--bad);animation:shake .35s}
+.opt.cue{border-color:var(--good);border-style:dashed}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.round{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;color:var(--ink2);font-weight:700}
+.round .bar{flex:1}
+
+/* מסך סיום */
+.done-box{text-align:center;padding:28px 18px}
+.done-box .big{font:900 56px/1 var(--hd);color:var(--a)}
+.done-box .stars{font-size:34px;letter-spacing:4px;margin:8px 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;z-index:99;transition:.3s;white-space:nowrap}
+.toast.on{transform:translateX(-50%)}
+
+/* הטמעה באתר: גלילה + מסך מלא */
+html.embedded.fit-screen{overflow:hidden;height:100%}
+html.embedded.fit-screen body{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.fs-btn .x{display:none}
+html.is-fs .fs-btn .o{display:none}
+html.is-fs .fs-btn .x{display:inline}
+@media (display-mode:standalone),(display-mode:fullscreen){.fs-btn{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.btn{white-space:nowrap}
+.nav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.arrow{width:48px;height:48px;border-radius:50%;background:#fff;border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.arrow svg{width:22px;height:22px}
+.arrow:disabled{opacity:.35}
+
+/* כפתורי A− / A+ ויציאה ממסך מלא */
+.zbtns{display:inline-flex;gap:6px;margin-inline-end:4px}
+.zbtns .tbtn{font:900 15px var(--hd);padding:0 10px;min-width:40px}
+.fs-exit{display:none;position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483646;background:rgba(29,43,54,.92);color:#fff;font:800 14px var(--he);padding:10px 14px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+html.is-fs .fs-exit{display:block}
+.top{flex-wrap:nowrap}
+@media (max-width:430px){.zbtns .tbtn{min-width:34px;padding:0 6px;font-size:13px}.top{padding:8px 10px;gap:6px}.tbtn{height:36px;min-width:36px}}
+
+:root{--a:#0f7c6c;--a-s:#dff2ee;--a-d:#0a5a4e;--hl:#ffe37a}
+/* אפליקציה: מסך אחד בגובה המסך, הגלילה רק בתוך האזור הפנימי אם אין ברירה */
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 20px;display:flex;flex-direction:column}
+.screen.on{display:flex;flex-direction:column;flex:1;min-height:0}
+.kw{border-radius:6px;padding:0 2px;transition:background .12s}
+.kw.hl{background:var(--hl)}
+
+/* בית */
+.hero{padding:20px 22px;margin-bottom:16px;background:linear-gradient(120deg,#1d2b36,#1f4058);color:#fff;border:0}
+.hero h1{font:900 clamp(22px,4vw,30px)/1.15 var(--hd);margin:0 0 6px}
+.hero p{margin:0;opacity:.85;line-height:1.55}
+.unit{margin:14px 0 8px;font:800 15px var(--hd);color:var(--ink2);display:flex;align-items:center;gap:8px}
+.unit b{background:var(--ink);color:#fff;border-radius:8px;padding:2px 9px;font-size:13px}
+.chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.ch{padding:14px;text-align:right;display:flex;flex-direction:column;gap:4px;position:relative;transition:.15s}
+.ch:not(.lock):hover{transform:translateY(-2px);border-color:var(--a)}
+.ch .num{font:900 12px var(--hd);color:var(--a-d);background:var(--a-s);border-radius:8px;padding:3px 9px;align-self:flex-start}
+.ch .t{font:700 17px var(--en);direction:ltr;text-align:left}
+.ch .he{font:800 16px var(--hd)}
+.ch .g{font-size:14px;color:var(--muted)}
+.ch.lock{opacity:.55;cursor:default}
+.ch.lock:after{content:"🔒 בקרוב";position:absolute;top:14px;left:14px;font-size:12px;font-weight:800;color:var(--muted)}
+.ch .st{font-size:13px;font-weight:800;color:var(--good)}
+
+/* מפת הפרק */
+.maphead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.maphead h1{font:900 clamp(20px,3.6vw,28px)/1.2 var(--hd);margin:0}
+.maphead .en{font-size:.8em;color:var(--a-d)}
+.path{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.node{padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative}
+.node .ic{width:58px;height:58px;border-radius:50%;background:var(--a-s);color:var(--a);display:grid;place-items:center;font-size:26px;transition:.2s}
+.node .ic svg{width:28px;height:28px}
+.node:hover .ic{background:var(--a);color:#fff}
+.node.done .ic{background:var(--good-s);color:var(--good)}
+.node .nm{font:800 15px var(--hd)}
+.node .sr{font-size:15px;letter-spacing:2px;color:var(--gold);min-height:18px}
+.node .no{position:absolute;top:8px;right:10px;font:800 12px var(--hd);color:var(--muted)}
+.node.done .ic{background:var(--good-s)}
+.node.next{border:2.5px solid var(--a);box-shadow:0 0 0 5px var(--a-s)}
+.node.next .ic{animation:pulse 1.4s infinite}
+
+/* פס של תחנה */
+.sbar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sbar .back{height:40px;padding:0 12px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-weight:800;display:flex;align-items:center;gap:6px;flex-shrink:0}
+.sbar .nm{font:800 17px var(--hd);white-space:nowrap}
+.sbar .bar{flex:1}
+.sbar .cnt{font:800 14px var(--hd);color:var(--ink2);white-space:nowrap}
+#stage{flex:1;min-height:0;display:flex;flex-direction:column}
+.box{padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;flex:1;justify-content:center}
+.q{font:800 clamp(17px,3vw,20px) var(--hd);color:var(--ink2)}
+.sent{font:700 clamp(26px,5.4vw,40px)/1.35 var(--en);direction:ltr}
+.sent .gap{display:inline-block;min-width:90px;border-bottom:4px solid var(--a);color:var(--a)}
+.heh{color:var(--muted);font-size:15px}
+.pic{width:clamp(110px,22vh,170px);height:clamp(110px,22vh,170px);object-fit:contain}
+.pics{display:grid;gap:12px;width:100%;max-width:560px}
+.pics.n2{grid-template-columns:1fr 1fr}.pics.n3{grid-template-columns:1fr 1fr 1fr}
+.pc{background:#fff;border:2.5px solid var(--line);border-radius:18px;padding:10px;aspect-ratio:1;display:grid;place-items:center;box-shadow:0 4px 0 var(--line);transition:.15s}
+.pc img{width:100%;height:100%;object-fit:contain}
+.pc:hover{border-color:var(--a)}
+.pc.ok{border-color:var(--good);background:var(--good-s);box-shadow:0 4px 0 var(--good)}
+.pc.no{border-color:var(--bad);background:var(--bad-s);animation:shake .35s}
+.pc.dim{opacity:.35}
+.who{display:flex;align-items:center;gap:12px}
+.who img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:50%;border:3px solid var(--a-s)}
+.bub{position:relative;background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:10px 16px;font:800 26px var(--hd);min-width:70px}
+.wrong-tip{color:var(--bad);font-weight:800;min-height:1.4em}
+.ok-tip{color:var(--good);font-weight:800;min-height:1.4em}
+
+/* מכירים */
+.lc{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.frame{font:700 clamp(36px,7vw,58px)/1.1 var(--en);direction:ltr;text-align:center}
+.frame u{text-decoration:none;display:inline-block;min-width:80px;border-bottom:4px solid var(--gold)}
+.howto{align-self:center;background:#fff7d6;border:1.5px solid var(--gold);border-radius:12px;padding:6px 14px;font-size:15px;color:var(--ink2);text-align:center}
+.lc{gap:8px}
+.mean{align-self:center;background:var(--a-s);color:var(--a-d);font:800 18px var(--hd);padding:4px 14px;border-radius:10px}
+.pexp{text-align:center;color:var(--ink2);font-size:17px;line-height:1.5}
+.exs{display:grid;gap:8px}
+.ex{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:8px 12px}
+.ex img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:10px}
+.ex .t{font:700 clamp(20px,3.6vw,26px) var(--en);direction:ltr;text-align:left}
+.ex .t b{color:var(--a)}
+.ex .h{font-size:14px;color:var(--muted);text-align:left;direction:rtl}
+.dots{direction:rtl;display:flex;gap:6px;justify-content:center}
+.dots i{width:26px;height:7px;border-radius:5px;background:var(--line)}
+.dots i.on{background:var(--a)}.dots i.done{background:var(--good)}
+.rule{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;width:100%;margin:6px auto;direction:ltr}
+.rule div{background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:12px;font:700 clamp(17px,3vw,24px) var(--en);text-align:center;display:grid;place-items:center}
+.rule div:nth-child(even){background:var(--a);color:#fff;border-color:var(--a)}
+
+/* מיון */
+.sorti{display:flex;align-items:center;gap:14px;cursor:pointer;color:var(--ink);font:700 clamp(36px,8vw,56px) var(--en);background:#fff;border:3px solid var(--ink);border-radius:20px;padding:10px 28px;box-shadow:0 5px 0 var(--ink);direction:ltr}
+.sorti:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.sorti svg{width:.55em;height:.55em;color:var(--a)}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:560px}
+.bin{background:#fff;border:3px dashed var(--a);border-radius:22px;min-height:150px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.bin b{font:700 40px var(--en);color:var(--a)}
+.bin .got{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;direction:ltr}
+.bin .got span{background:var(--a-s);color:var(--a-d);border-radius:8px;padding:2px 8px;font:700 15px var(--en);animation:pop .3s}
+.bin.no{border-color:var(--bad);animation:shake .35s}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+
+/* בונים */
+.ans{min-height:70px;width:100%;max-width:640px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;direction:ltr;border:2.5px dashed var(--line);border-radius:16px;padding:8px}
+.ans.ok{border-color:var(--good);background:var(--good-s)}
+.ans.no{border-color:var(--bad);background:var(--bad-s);animation:shake .35s}
+.wt{height:52px;padding:0 16px;border-radius:12px;background:#fff;border:2px solid var(--line);font:700 clamp(20px,4vw,26px) var(--en);box-shadow:0 3px 0 var(--line)}
+.wt.in{background:var(--a);color:#fff;border-color:var(--a);box-shadow:0 3px 0 var(--a-d)}
+.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;direction:ltr}
+.bank .wt.gone{visibility:hidden}
+.wt.no{border-color:var(--bad);animation:shake .35s}
+.link{color:var(--a);font-weight:800;text-decoration:underline}
+
+/* התאמה */
+.mgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:10px 14px;width:100%;max-width:680px;direction:ltr}
+.mcol{display:flex;flex-direction:column;gap:10px}
+.ms{display:flex;align-items:center;gap:8px;background:#fff;border:2.5px solid var(--line);border-radius:14px;padding:8px 10px;font:700 clamp(17px,3vw,22px) var(--en);text-align:left;min-height:64px;box-shadow:0 3px 0 var(--line)}
+.ms.sel{border-color:var(--a);background:var(--a-s)}
+.mp{background:#fff;border:2.5px solid var(--line);border-radius:14px;height:64px;display:grid;place-items:center;box-shadow:0 3px 0 var(--line)}
+.mp img{height:56px;width:56px;object-fit:contain}
+.ms.ok,.mp.ok{border-color:var(--good);background:var(--good-s);box-shadow:none;opacity:.6;pointer-events:none}
+.mp.no,.ms.no{border-color:var(--bad);animation:shake .35s}
+@media (min-height:760px){.ms{min-height:82px}.mp{height:82px}.mp img{height:72px;width:72px}}
+
+/* קומיקס */
+.card.box:has(.comic){min-height:0;overflow:hidden}
+.comic{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;width:100%;max-width:760px;direction:ltr;flex:1;min-height:0}
+.comic-bank{position:sticky;top:0;z-index:2;background:#fff;padding:4px 0 2px;width:100%}
+.comic-bank .wt{height:58px;padding:0 22px;font-size:clamp(22px,4vw,30px)}
+.panel{position:relative;border:3px solid var(--ink);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:0;transition:.2s}
+.panel.play{box-shadow:0 0 0 5px var(--gold);transform:scale(1.02)}
+.panel .bbl{direction:ltr;margin:8px;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:6px 10px;font:700 clamp(15px,2.6vw,20px)/1.35 var(--en);text-align:left;position:relative}
+.panel .bbl:after{content:"";position:absolute;bottom:-9px;left:24px;border:8px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.panel .bbl.r:after{left:auto;right:24px}
+.panel .cs{display:flex;justify-content:center;align-items:flex-end;gap:2px;flex:1;min-height:0;padding-top:6px}
+.panel .cs img{height:100%;min-height:0;object-fit:contain;object-position:bottom;flex:0 1 auto;max-width:32%}
+.panel .cs.n1 img{max-width:70%}.panel .cs.n2 img{max-width:48%}
+.blank{display:inline-block;min-width:52px;border-bottom:3px solid var(--a);color:var(--a);text-align:center}
+.blank.now{background:var(--hl);border-radius:6px;animation:pulse 1.2s infinite}
+.blank.fill{border-bottom-color:var(--good);color:var(--good)}
+
+/* אומרים אחריי */
+.shw{font:700 clamp(28px,6vw,46px)/1.35 var(--en);direction:ltr}
+.shw .kw.got{background:var(--good);color:#fff}
+.shw .kw.miss{color:var(--bad);text-decoration:underline wavy}
+.mic{width:84px;height:84px;border-radius:50%;background:#e0567f;color:#fff;display:grid;place-items:center;box-shadow:0 5px 0 #b23b60;font-size:34px}
+.mic.live{animation:live 1.2s infinite}
+@keyframes live{0%{box-shadow:0 5px 0 #b23b60,0 0 0 0 rgba(224,86,127,.45)}100%{box-shadow:0 5px 0 #b23b60,0 0 0 22px rgba(224,86,127,0)}}
+.row{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+
+/* קוראים */
+.photo{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:clamp(90px,17vh,140px);background:linear-gradient(#fff8e6,#fdebc2);border:5px solid #fff;outline:2px solid #e3cf98;border-radius:10px;padding:6px 10px 0;width:100%;max-width:560px;margin:0 auto;box-shadow:var(--sh)}
+.photo img{height:100%;object-fit:contain;animation:pop .45s}
+.photo .empty{align-self:center;color:#b59a52;font-weight:800}
+.story{padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.story h2{font:700 24px var(--en);direction:ltr;text-align:center;margin:0}
+.past{direction:ltr;text-align:left;font:700 17px var(--en);color:var(--muted);max-height:4.6em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.cur{display:flex;align-items:center;gap:10px;justify-content:center}
+.cur .t{font:700 clamp(26px,5vw,38px)/1.3 var(--en);direction:ltr}
+.trans{color:var(--muted);font-size:16px;min-height:1.3em;text-align:center}
+.mini{background:var(--bg);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px;animation:fade .3s}
+.mini .pics{max-width:330px}
+.wopts{display:flex;gap:10px;justify-content:center}
+.wopts .opt{min-width:120px;min-height:60px;margin:0}
+
+/* תיאור תמונה וכתיבה */
+.scene{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:linear-gradient(#cfeefc 0 60%,#bfe6a8 60%);border-radius:18px;padding:10px 8px 6px;width:100%;max-width:640px;border:2px solid #a7d4ea;direction:ltr}
+.pscene{position:relative;width:min(100%,calc(clamp(170px,36vh,360px) * 16 / 9));aspect-ratio:16/9;border-radius:16px;overflow:hidden;box-shadow:var(--sh);flex-shrink:0}
+.pscene>img{width:100%;height:100%;object-fit:cover;display:block}
+.mk{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+.mk .lb{font:800 clamp(12px,1.8vw,16px) var(--en);background:#fff;border-radius:8px;padding:1px 8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.mk .ok{width:30px;height:30px;border-radius:50%;background:var(--good);color:#fff;font:900 18px/30px var(--hd);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.mk.hint:before{--r:clamp(28px,5.5vw,56px);content:"";position:absolute;width:calc(var(--r) * 2);height:calc(var(--r) * 2);border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 14px var(--gold);top:calc(100% - var(--r) * .4);left:calc(50% - var(--r));animation:pulse 1s infinite}
+.wframe{direction:ltr;font:700 clamp(22px,4vw,30px) var(--en);background:#eef6fb;border:2px dashed var(--a);border-radius:14px;padding:6px 18px;color:var(--ink)}
+.wframe u{text-decoration:none;display:inline-block;min-width:3.2em;border-bottom:3px solid var(--a);margin:0 4px}
+.sc{position:relative;display:flex;flex-direction:column;align-items:center;transition:.2s}
+.sc img{height:clamp(70px,16vh,130px);object-fit:contain}
+.sc .lb{font:800 14px var(--en);background:#fff;border-radius:8px;padding:0 8px;min-height:1.3em}
+.sc.done:after{content:"✓";position:absolute;top:0;right:4px;width:28px;height:28px;border-radius:50%;background:var(--good);color:#fff;font:900 17px/28px var(--hd);text-align:center}
+.sc.hint img{animation:pulse 1s infinite;filter:drop-shadow(0 0 10px var(--gold))}
+.inrow{display:flex;gap:8px;width:100%;max-width:640px}
+.inp{flex:1;min-width:0;height:56px;border:2.5px solid var(--line);border-radius:14px;padding:0 14px;font:700 clamp(19px,3.6vw,24px) var(--en);direction:ltr;text-align:left;background:#fff;color:var(--ink)}
+.inp:focus{outline:none;border-color:var(--a)}
+.inp.no{border-color:var(--bad);animation:shake .35s}
+.hintbox{background:#fff7d6;border:2px solid var(--gold);border-radius:14px;padding:8px 14px;font-weight:700;width:100%;max-width:640px}
+.hintbox .en{font-size:22px;display:block;margin-top:2px;letter-spacing:.04em}
+.note{background:#fffdf3;border:1.5px solid #efe2b0;border-radius:14px;padding:8px 16px;width:100%;max-width:640px;font:700 clamp(18px,3.4vw,24px)/1.7 var(--en);direction:ltr;text-align:left;
+  background-image:linear-gradient(transparent 94%,#e9dfb8 94%);background-size:100% 1.7em;min-height:3.4em}
+.note div{animation:fade .3s}
+.btn.sm{height:56px}
+.btn.hint{background:#fff;color:var(--ink);border:2px solid var(--gold);box-shadow:0 3px 0 var(--gold)}
+.cert{text-align:center;padding:26px 16px;border:3px solid var(--gold);flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.cert h2{font:900 30px var(--hd);margin:0}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (max-width:520px){.sc img{height:clamp(60px,11vh,90px)}.sc .lb{font-size:12px}.path{grid-template-columns:repeat(3,1fr);gap:8px}.node{padding:10px 4px 8px}.node .ic{width:46px;height:46px;font-size:22px}.node .ic svg{width:22px;height:22px}.node .nm{font-size:13px}.comic{grid-template-columns:1fr 1fr}.panel .bbl{font-size:14px}.mgrid{grid-template-columns:1.5fr 1fr}}
+
+/* מערכת: סטטיסטיקה, ימים, נעילה, דוח, תעודה */
+.sbar .nm svg{width:20px;height:20px;vertical-align:-4px;color:var(--a)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.stat{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:8px 14px;display:flex;align-items:center;gap:8px;font:800 15px var(--hd)}
+.stat b{font:900 22px var(--hd);color:var(--ink)}
+.stat.link{cursor:pointer;color:var(--a-d)}.stat.link:hover{border-color:var(--a)}
+.day{margin:6px 0 8px;display:flex;align-items:center;gap:10px;font:800 15px var(--hd);color:var(--good)}
+.day b{background:var(--ink);color:#fff;border-radius:8px;padding:2px 10px;font-size:13px}
+.day.done b{background:var(--good)}.day .dm{font-weight:600;color:var(--muted);font-size:13px}
+.days{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+.dayb .path{grid-template-columns:repeat(3,1fr);gap:10px}
+.dayb .node{padding:12px 8px 10px}
+@media (max-width:760px){.days{grid-template-columns:1fr;gap:6px}.dayb .day{margin:2px 0 4px}.dayb .path{grid-template-columns:repeat(5,1fr);gap:5px}.dayb .node{padding:8px 2px 4px;gap:3px}.dayb .node .ic{width:38px;height:38px}.dayb .node .ic svg{width:19px;height:19px}.dayb .node .nm{font-size:12px;line-height:1.15}.dayb .node .sr{font-size:11px;min-height:13px;letter-spacing:0}.dayb .node .no{top:4px;right:6px;font-size:10px}}
+.node.lock{opacity:.5}.node.lock .ic{background:#eef1f4;color:#9aa6b0}
+.node.lock .sr:before{content:"🔒";letter-spacing:0;filter:grayscale(1)}
+.maptools{display:flex;gap:8px;margin-right:auto}
+.maptools .btn{height:40px;font-size:14px;padding:0 14px;text-decoration:none}
+.daydone{background:var(--good-s);color:var(--good);border-radius:14px;padding:8px 14px;font:800 16px var(--hd)}
+.rep{display:flex;flex-direction:column;gap:12px}
+.rep .card{padding:14px 16px}
+.rep h3{font:900 18px var(--hd);margin:0 0 8px}
+.rep table{width:100%;border-collapse:collapse;font-size:15px}
+.rep td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.rep td:last-child{text-align:left;color:var(--gold);letter-spacing:2px;white-space:nowrap}
+.rep .en{font-family:var(--en);direction:ltr}
+.rep .mut{color:var(--muted);font-size:14px}
+.certin{height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font:700 20px var(--hd);text-align:center;max-width:260px}
+#print{display:none}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body>*:not(#print){display:none!important}
+  #print{display:block}
+  body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.pcert{width:297mm;height:210mm;padding:12mm;box-sizing:border-box;font-family:var(--hd);color:#1d2b36;direction:rtl;background:#fff}
+.pcert .in{height:100%;border:2.5mm solid #1d2b36;border-radius:6mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4mm;text-align:center;position:relative;box-shadow:inset 0 0 0 3mm #fff,inset 0 0 0 4mm #e8b931}
+.pcert .lg{font:800 15pt var(--hd);letter-spacing:.08em;direction:ltr}.pcert .lg i{color:#e8b931;font-style:normal}
+.pcert h1{font:900 40pt var(--hd);margin:0}
+.pcert .nm{font:900 34pt var(--hd);border-bottom:1mm solid #e8b931;padding:0 14mm 2mm;min-width:120mm;min-height:16mm}
+.pcert .t{font:700 17pt var(--hd)}.pcert .en{font:700 20pt var(--en);direction:ltr;color:#2a6f97}
+.pcert .row{display:flex;gap:30mm;margin-top:8mm;font:700 13pt var(--hd)}
+.pcert .row span{border-top:.5mm solid #1d2b36;padding-top:2mm;min-width:55mm}
+.pcert .md{font-size:44pt;line-height:1}
+
+/* הקנייה: מורה ולוח, דוגמאות עם בועה */
+.tboard{position:relative;width:min(100%,calc(clamp(220px,52vh,520px) * 16 / 9));aspect-ratio:16/9;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:var(--sh);flex-shrink:0}
+.tboard>img{width:100%;height:100%;object-fit:cover;display:block}
+.tboard .bd{position:absolute;left:32%;right:4.5%;top:5%;bottom:30%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;text-align:center}
+.tboard .bt{font:900 clamp(15px,2.6vw,26px) var(--hd);color:#c0392b;margin-bottom:2%}
+.tboard .bl{font:700 clamp(17px,3vw,32px) var(--en);direction:ltr;color:#1d3f8f;background:none;border:0;padding:0 8px;border-radius:8px;opacity:.25;transition:opacity .3s}
+.tboard .bl.on{opacity:1}.tboard .bl:hover{background:#eef6fb}
+.slh{text-align:center;font:800 15px var(--hd);color:var(--muted)}.slh .en{font:700 18px var(--en);color:var(--a)}
+.slw{display:flex;align-items:center;gap:10px;flex:1;min-height:0}
+.arr{width:58px;height:58px;border-radius:50%;background:var(--a);color:#fff;font:900 28px var(--hd);flex-shrink:0;box-shadow:0 4px 0 var(--a-d)}
+.arr.prev{background:#fff;color:var(--a);border:2px solid var(--a);box-shadow:none}.arr-sp{width:58px;flex-shrink:0}
+.sl{flex:1;min-height:0;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.sl .shero{height:clamp(150px,38vh,330px);max-width:60%;object-fit:contain}
+.sl.one{flex-direction:column;align-items:center;justify-content:flex-end;gap:14px}
+.sbub{position:relative;background:#fff;border:3px solid var(--ink);border-radius:22px;padding:10px 22px;font:700 clamp(26px,5vw,44px) var(--en);direction:ltr;box-shadow:0 5px 0 var(--line);white-space:nowrap}
+.sbub:after{content:"";position:absolute;bottom:-15px;left:calc(50% - 12px);border:12px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.sl.two{gap:4%;align-items:flex-end;direction:ltr}
+.who2{display:flex;flex-direction:column;align-items:center;gap:14px}
+.who2 img{height:clamp(100px,22vh,190px);object-fit:contain}
+.who2 .sbub{font-size:clamp(22px,4vw,36px)}
+.slhe{text-align:center;color:var(--ink2);font:700 18px var(--hd)}
+.kw.got{color:var(--good)}
+#mic.live{animation:pulse 1s infinite}
+/* המילים של היום */
+.wgrid{display:grid;gap:8px;width:100%;flex:1;min-height:0;align-content:center}
+.wgrid.nl{grid-template-columns:repeat(8,1fr)}.wgrid.ns{grid-template-columns:repeat(6,1fr)}
+.wcard{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;box-shadow:0 3px 0 var(--line)}
+.wcard img{width:100%;height:clamp(44px,10vh,90px);object-fit:contain}
+.wcard .emo,.wopt .emo,.dw .emo{font:900 clamp(30px,6vh,52px)/1.4 var(--hd);height:clamp(44px,10vh,90px);display:grid;place-items:center}
+.wcard b{font:700 clamp(15px,2.2vw,20px) var(--en)}.wcard span{font-size:13px;color:var(--muted);font-weight:700}
+.wcard.ok{border-color:var(--good);box-shadow:0 3px 0 var(--good)}
+.wcard.ok:after{content:"✓";position:absolute;top:3px;right:5px;color:#fff;background:var(--good);border-radius:50%;width:20px;height:20px;font:900 12px/20px var(--hd)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.wopt{display:flex;flex-direction:column;gap:4px;aspect-ratio:auto;min-height:clamp(110px,24vh,190px)}
+.wopt img{height:clamp(60px,15vh,120px);width:100%}
+.wopt span{font:800 clamp(16px,2.6vw,22px) var(--hd)}
+@media (max-width:760px){.wgrid.nl{grid-template-columns:repeat(4,1fr)}.wgrid.ns{grid-template-columns:repeat(3,1fr)}.wcard span{font-size:11px}.wcard img,.wcard .emo{height:7.5vh}.wcard{padding:4px 2px}.wcard b{font-size:14px}.arr{width:44px;height:44px;font-size:22px}.arr-sp{width:44px}.sl .shero{max-width:100%}}
+/* תרגום בלחיצה + מילון */
+.kw{cursor:pointer}
+.wtip{position:fixed;z-index:80;background:var(--ink);color:#fff;border-radius:10px;padding:6px 12px;font:700 16px var(--hd);pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25);animation:fade .2s}
+.wtip b{font-family:var(--en);color:var(--gold);margin-left:6px}
+.dict{position:fixed;inset:0;z-index:70;background:rgba(20,30,40,.5);display:grid;place-items:center;padding:16px}
+.dbox{width:min(900px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;padding:14px 16px}
+.dh{display:flex;align-items:center;justify-content:space-between;font:900 20px var(--hd);margin-bottom:8px}.dh .btn{height:40px;font-size:14px}
+.dl{overflow-y:auto}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:10px}
+.dw{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.dw img{width:100%;height:64px;object-fit:contain}.dw b{font:700 18px var(--en)}.dw span{font-size:13px;color:var(--muted);font-weight:700}
+
+/* פתיחה של "מכירים": תמונה ולוח */
+.ihead{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;flex:1;min-height:0}
+.ihead>img{width:100%;max-height:46vh;object-fit:cover;border-radius:16px;box-shadow:var(--sh)}
+.iboard{background:#24453f;border:8px solid #b98a55;border-radius:14px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:var(--sh)}
+.iboard .bt{font:900 clamp(16px,2.4vw,22px) var(--hd);color:#ffe9a8;margin-bottom:4px;text-align:center}
+.iboard .bl{font:700 clamp(20px,3.2vw,30px) var(--en);direction:ltr;color:#fff;background:none;border:0;padding:2px 10px;border-radius:8px;opacity:.3;transition:opacity .3s}
+.iboard .bl.on{opacity:1}.iboard .bl:hover{background:rgba(255,255,255,.12)}
+.iboard .kw.hl{color:var(--ink)}
+@media (max-width:760px){.ihead{grid-template-columns:1fr}.ihead>img{max-height:24vh}}
+
+/* מילים ארוכות */
+.sw{display:flex;align-items:center;justify-content:center;direction:ltr;font:700 clamp(40px,9vw,72px)/1.2 var(--en);flex-wrap:nowrap}
+.sw .lt{padding:0 1px;transition:color .2s}
+.sw .ct{width:clamp(14px,2.6vw,22px);align-self:stretch;border:0;background:none;position:relative;padding:0;cursor:pointer}
+.sw .ct:after{content:"";position:absolute;left:50%;top:15%;bottom:15%;width:2px;margin-left:-1px;background:var(--line);border-radius:2px}
+.sw .ct:hover:after{background:var(--a)}
+.sw .ct.on:after{width:5px;margin-left:-2.5px;background:var(--a);top:0;bottom:0}
+.sw .ct.no:after{background:var(--bad);animation:shake .35s}
+.sw.done .ct{pointer-events:none}.sw.done .ct:not(.on){display:none}
+.sw .lt.p0{color:var(--a)}.sw .lt.p1{color:#d0661f}.sw .lt.p2{color:#7d4fb3}
+.sw .lt.hint{background:var(--hl);border-radius:6px}
+.slide{max-width:620px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.slide h2{font:900 clamp(20px,3.6vw,28px) var(--hd);margin:0}
+.slide .exw{font:700 clamp(26px,5vw,40px) var(--en);direction:ltr;color:var(--a-d);background:var(--a-s);border-radius:16px;padding:10px 22px}
+.wopts.col{flex-direction:column;align-items:stretch;width:100%;max-width:420px}
+.wopts .opt.en{font:700 clamp(22px,4vw,30px) var(--en);direction:ltr}
+
+/* בלש שאלות */
+.qtab{display:grid;gap:6px;width:100%;max-width:620px}
+.qrow{display:grid;grid-template-columns:auto 1fr 1.4fr;gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px;text-align:right}
+.qrow b{font:700 clamp(20px,3.4vw,26px) var(--en);direction:ltr;color:var(--a-d);min-width:5.2em;text-align:left}
+.qrow span{font:800 17px var(--hd)}.qrow i{font-style:normal;color:var(--muted);font-size:15px}
+.qrow:hover{border-color:var(--a)}
+
+/* איפה התשובה: טקסט + שאלה */
+.fbox{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;flex:1;min-height:0;padding:14px}
+.paper{background:#fffdf7;border:1.5px solid #e6dcc3;border-radius:6px;padding:16px 18px;box-shadow:0 2px 0 #eee6d2,0 6px 18px rgba(0,0,0,.06);overflow-y:auto;direction:ltr;text-align:left;min-height:0}
+.paper .ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.paper h3{font:800 clamp(19px,3vw,24px) Georgia,'Times New Roman',serif;margin:0;letter-spacing:.02em}
+.paper .un{font:800 13px var(--hd);color:#fff;background:var(--ink);border-radius:6px;padding:2px 8px}
+.ptext{font:400 clamp(17px,2.4vw,21px)/1.75 Georgia,'Times New Roman',serif;color:#222;margin:0}
+.paper.kid .ptext{font:700 clamp(18px,2.6vw,22px)/1.7 var(--en)}
+.sn{border-radius:6px;padding:1px 2px;cursor:pointer;transition:background .15s;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sn:hover{background:#f1ecdc}
+.sn.ok{background:var(--good-s);box-shadow:inset 0 -3px 0 var(--good)}
+.sn.no{background:var(--bad-s);animation:shake .35s}
+.sn.hint{animation:hintp 1s infinite}
+@keyframes hintp{50%{background:var(--hl)}}
+.pnotes{border-top:1px solid #e6dcc3;margin-top:10px;padding-top:6px;font-size:14px;color:#555;display:flex;gap:14px;flex-wrap:wrap}
+.pnotes span{direction:ltr}.pnotes b{font-family:var(--en)}
+.fq{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;align-items:stretch}
+.qcard{background:var(--a-s);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.qcard .qn{font:800 13px var(--hd);color:var(--a-d)}
+.qcard .qen{display:flex;align-items:center;gap:8px;direction:ltr;font:700 clamp(20px,3.2vw,26px)/1.3 var(--en)}
+.qcard .qhe{font-size:15px;color:var(--ink2)}
+.stp{font:800 15px var(--hd);color:var(--ink2);display:flex;gap:8px;align-items:center}
+.stp b{background:var(--ink);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:13px;flex-shrink:0}
+.stp.done{color:var(--good)}.stp.done b{background:var(--good)}
+.fopts{display:flex;flex-direction:column;gap:8px}
+.fopts .opt{margin:0;min-height:54px;font:700 clamp(17px,2.8vw,22px) var(--en);direction:ltr}
+.fopts .opt.he{font-family:var(--hd);direction:rtl}
+.ftools{display:flex;gap:8px;flex-wrap:wrap}
+.ftools .btn{height:40px;font-size:14px;padding:0 12px}
+.ftools .btn.on{background:var(--ink);color:#fff}
+@media (max-width:760px){.fbox{grid-template-columns:1fr;padding:10px}.paper{max-height:42vh;padding:12px}}
+/* עכשיו לבד */
+.sq{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;transition:.2s}
+.sq.good{border-color:var(--good);background:var(--good-s)}
+.sq.bad{border-color:var(--bad);background:var(--bad-s)}
+.sqh{display:flex;align-items:center;gap:8px;direction:ltr;font:700 clamp(17px,2.6vw,21px)/1.3 var(--en)}
+.sqh .en{flex:1}
+.hlp{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:800 14px var(--hd);color:var(--muted);flex-shrink:0}
+.sqhe{font-size:14px;color:var(--muted);min-height:0}.sqhe:empty{display:none}
+.sopts{display:flex;gap:6px;flex-wrap:wrap;direction:ltr}
+.sopts .opt{margin:0;min-height:44px;padding:4px 14px;font:700 clamp(15px,2.4vw,19px) var(--en);flex:1 1 auto;width:auto}
+.sopts .opt.sel{border-color:var(--a);background:var(--a-s);box-shadow:0 3px 0 var(--a)}
+.sq .inp{height:48px;font-size:18px}
+.wframe.sm{font-size:16px;padding:3px 10px;align-self:flex-start}
+.sqfb{font-size:14px;min-height:0}.sqfb:empty{display:none}
+.solo #chk,.solo #fin{flex-shrink:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">SPEED<b>READ</b></span><span class="pname">Click<small>הבנת הנקרא באנגלית</small></span></div>
+  <span id="topBtns"></span>
+</header>
+<main>
+  <section class="screen on" id="sHome">
+    <div class="card hero"><h1>Click: הבנת הנקרא באנגלית</h1>
+      <p>הוא כבר קורא באנגלית. עכשיו הוא לומד להבין מה הוא קורא: לקרוא מילים ארוכות, להכיר את המילים שבטקסטים של בית הספר, להבין מה כל שאלה מבקשת ולמצוא את התשובה בטקסט. 15 דקות ביום, וכל פרק נגמר בדף כמו בספר הלימוד.</p></div>
+    <div class="stats" id="stats"></div>
+    <div id="units"></div>
+  </section>
+  <section class="screen" id="sRep">
+    <div class="maphead"><h1>דוח להורה</h1><div class="maptools"><button class="btn ghost" id="repBack">→ חזרה</button></div></div>
+    <div class="rep" id="rep"></div>
+  </section>
+  <section class="screen" id="sMap">
+    <div class="maphead"><h1 id="mapTtl"></h1><div class="maptools" id="mapTools"></div></div>
+    <div class="path" id="path"></div>
+  </section>
+  <section class="screen" id="sSt">
+    <div class="sbar"><button class="back" id="backMap">→ מפה</button><span class="nm" id="stNm"></span><div class="bar"><i id="stBar"></i></div><span class="cnt" id="stCnt"></span></div>
+    <div id="stage"></div>
+  </section>
+</main>
+<div class="confetti" id="confetti"></div>
+<div id="print"></div>
+<script>
+/* מעטפת משותפת: שמע, אחסון, עזרים, הטמעה באתר. */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ICON = {
+  spk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+};
+
+/* ---------- אחסון (עטוף ב-try) ---------- */
+const store = {
+  k: 'sr_', get(n, d) { try { const v = localStorage.getItem(this.k + n); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(n, v) { try { localStorage.setItem(this.k + n, JSON.stringify(v)); } catch (e) {} },
+};
+
+/* ---------- שמע: Web Audio עם מטמון, כל השמעה עם סיום משלה ---------- */
+const AU = (() => {
+  let ctx = null, cur = null, pending = null;
+  const bufs = {}, loading = {};
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  const getCtx = () => { if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); } if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; };
+  async function getBuf(url) {
+    if (bufs[url]) return bufs[url];
+    if (!loading[url]) loading[url] = fetch(url).then(r => r.arrayBuffer()).then(ab => new Promise((res, rej) => getCtx().decodeAudioData(ab, res, rej))).then(b => (bufs[url] = b));
+    return loading[url];
+  }
+  function stop() { if (cur) { try { cur.onended = null; cur.stop ? cur.stop() : cur.pause(); } catch (e) {} cur = null; } if (pending) { const p = pending; pending = null; p(); } $$('.spk.playing').forEach(b => b.classList.remove('playing')); }
+  function htmlPlay(url, done) { const a = new Audio(url); cur = a; a.onended = done; a.onerror = done; a.play().catch(done); }
+  function play(url, btn) {
+    stop();
+    return new Promise(res => {
+      let fin = false; const done = () => { if (fin) return; fin = true; if (pending === done) pending = null; if (btn) btn.classList.remove('playing'); res(); };
+      pending = done; if (btn) btn.classList.add('playing');
+      const c = getCtx();
+      if (!c) { htmlPlay(url, done); return; }
+      getBuf(url).then(b => {
+        if (fin) return;
+        const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.onended = done; cur = s; s.start();
+        setTimeout(done, b.duration * 1000 + 1200);
+      }).catch(() => { if (!fin) htmlPlay(url, done); });
+    });
+  }
+  function preload(urls) { if (!getCtx()) return; urls.forEach(u => getBuf(u).catch(() => {})); }
+  return { play, stop, preload, unlock: getCtx };
+})();
+addEventListener('pointerdown', () => AU.unlock(), { once: true });
+
+/* ---------- הודעה קצרה ---------- */
+function toast(t) { let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); } el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1800); }
+
+/* ---------- הטמעה באתר הקורסים: גלילה + מסך מלא (סקיל course-site-embed) ---------- */
+const FIT_MODE = 'screen';
+const FE = (() => { try { return window.frameElement; } catch (e) { return null; } })();
+let pseudoFs = false, feCss = '', parOv = null, ancCss = [];
+const fsOn = () => pseudoFs || !!(document.fullscreenElement || document.webkitFullscreenElement);
+function fitFrame() { if (!FE || pseudoFs) return; try { FE.style.height = Math.max(560, FE.ownerDocument.defaultView.innerHeight) + 'px'; } catch (e) {} }
+if (FE) {
+  document.documentElement.classList.add('embedded', 'fit-screen');
+  fitFrame(); addEventListener('load', () => { fitFrame(); setTimeout(fitFrame, 400); setTimeout(fitFrame, 1500); });
+  try { FE.ownerDocument.defaultView.addEventListener('resize', fitFrame); } catch (e) {}
+}
+function setPseudoFs(on) {
+  try {
+    const pd = FE.ownerDocument;
+    if (on) {
+      feCss = FE.style.cssText; parOv = [pd.documentElement.style.overflow, pd.body.style.overflow];
+      FE.style.cssText = feCss + ';position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border-radius:0!important;z-index:2147483647!important';
+      pd.documentElement.style.overflow = 'hidden'; pd.body.style.overflow = 'hidden';
+      ancCss = [];
+      for (let a = FE.parentElement; a && a !== pd.body && a !== pd.documentElement; a = a.parentElement) {
+        const cs = pd.defaultView.getComputedStyle(a); ancCss.push([a, a.style.cssText]);
+        a.style.cssText += ';transform:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;perspective:none!important;contain:none!important;will-change:auto!important;animation:none!important' + (cs.position !== 'static' ? ';z-index:2147483647!important' : '');
+      }
+      try { const el = pd.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (rq && !(pd.fullscreenElement || pd.webkitFullscreenElement)) { const r = rq.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } } catch (e) {}
+    } else {
+      try { if (pd.fullscreenElement || pd.webkitFullscreenElement) (pd.exitFullscreen || pd.webkitExitFullscreen).call(pd); } catch (e) {}
+      ancCss.forEach(([a, c]) => a.style.cssText = c); ancCss = [];
+      FE.style.cssText = feCss; if (parOv) { pd.documentElement.style.overflow = parOv[0]; pd.body.style.overflow = parOv[1]; }
+    }
+    pseudoFs = on;
+  } catch (e) { pseudoFs = false; }
+  document.documentElement.classList.toggle('is-fs', fsOn());
+  if (!pseudoFs) setTimeout(fitFrame, 50);
+}
+function toggleFs() {
+  if (FE) { setPseudoFs(!pseudoFs); return; }
+  const d = document, el = d.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (fsOn()) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+  if (!req) { alert(/iPhone|iPod/.test(navigator.userAgent) ? 'באייפון: לחצו על כפתור השיתוף ואז "הוספה למסך הבית".' : 'הדפדפן לא תומך במסך מלא.'); return; }
+  try { const r = req.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+}
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => document.documentElement.classList.toggle('is-fs', fsOn())));
+addEventListener('keydown', e => { if (e.key === 'Escape' && pseudoFs) setPseudoFs(false); });
+if (FE) try { ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => FE.ownerDocument.addEventListener(ev, () => {
+  const pd = FE.ownerDocument; if (!(pd.fullscreenElement || pd.webkitFullscreenElement) && pseudoFs) setPseudoFs(false); })); } catch (e) {}
+function scrollTopIn() { try { (FE ? document.body : document.scrollingElement).scrollTo({ top: 0 }); } catch (e) {} }
+
+/* כפתורי הכותרת: הקטנה/הגדלה של הכתב, בית, מסך מלא */
+const ZK = 'sr_zoom';
+function getZ() { try { return parseFloat(localStorage.getItem(ZK)) || 1; } catch (e) { return 1; } }
+function setZ(z) {
+  z = Math.max(0.8, Math.min(1.6, Math.round(z * 10) / 10));
+  document.documentElement.style.setProperty('--z', z);
+  try { localStorage.setItem(ZK, z); } catch (e) {}
+  if (window.onZoom) window.onZoom(z);
+}
+setZ(getZ());
+const TOPBTNS = `
+<span class="zbtns"><button class="tbtn" aria-label="הקטנת הכתב" onclick="setZ(getZ()-0.1)">A−</button><button class="tbtn" aria-label="הגדלת הכתב" onclick="setZ(getZ()+0.1)">A+</button></span>
+<button class="tbtn" id="homeBtn" aria-label="מסך הבית">${ICON.home}<span class="lbl">כל השלבים</span></button>
+<button class="tbtn fs-btn" aria-label="מסך מלא" onclick="toggleFs()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path class="o" d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/><path class="x" d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg><span class="lbl o">מסך מלא</span><span class="lbl x">יציאה</span>
+</button>`;
+/* במסך מלא: כפתור יציאה צף שתמיד נראה */
+addEventListener('DOMContentLoaded', () => {
+  const b = document.createElement('button'); b.className = 'fs-exit'; b.type = 'button';
+  b.innerHTML = '✕ יציאה ממסך מלא'; b.onclick = toggleFs; document.body.appendChild(b);
+});
+
+const D = {"chapters": [{"n": 1, "title": "He is tall · He has black hair", "he": "מתארים דמות", "goal": "לקרוא תיאור של מישהו ולענות על שאלות עליו"}, {"n": 2, "title": "My family · There is · There are", "he": "משפחה ובית", "goal": "טקסט על משפחה: מי, כמה ואיפה"}, {"n": 3, "title": "can · can't · because", "he": "מה הם יודעים לעשות", "goal": "לענות על Why עם because"}, {"n": 4, "title": "He plays · She doesn't like", "he": "יום בחיים של", "goal": "טקסט על שגרה: מתי, איפה, כמה פעמים"}, {"n": 5, "title": "always · usually · sometimes", "he": "תחביבים וספורט", "goal": "מילות תדירות ושאלות When"}, {"n": 6, "title": "Animals: It has · It can · It lives", "he": "טקסט מידע על חיות", "goal": "לקרוא טקסט מידע ולמצוא עובדות"}, {"n": 7, "title": "was · were", "he": "איפה הם היו", "goal": "העבר של is ו-are בתוך טקסט"}, {"n": 8, "title": "played · went · saw", "he": "סיפור בעבר", "goal": "לעקוב אחרי סיפור: מה קרה קודם ומה אחר כך"}, {"n": 9, "title": "first · then · in the end", "he": "סדר אירועים", "goal": "לסדר סיפור ולענות What happened"}, {"n": 10, "title": "Famous people", "he": "אנשים מפורסמים", "goal": "טקסט ביוגרפי עם שאלות פתוחות"}, {"n": 11, "title": "What do you think?", "he": "מה דעתכם", "goal": "לענות על שאלות דעה במשפט שלם"}, {"n": 12, "title": "The big test", "he": "המבחן הגדול", "goal": "טקסט ברמת כיתה ו' עם כל סוגי השאלות"}], "units": [{"n": 1, "he": "מי זה? מתארים אנשים", "chs": [1, 2, 3]}, {"n": 2, "he": "מה הם עושים? היום-יום", "chs": [4, 5, 6]}, {"n": 3, "he": "מה היה? סיפורים בעבר", "chs": [7, 8, 9]}, {"n": 4, "he": "טקסטים כמו בבחינה", "chs": [10, 11, 12]}], "content": {"1": {"days": [[0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19]], "gloss": {"he": "הוא", "she": "היא", "is": "(הוא/היא) - איך מישהו", "has": "יש לו / יש לה", "have": "יש (לי, לנו, להם)", "isn't": "הוא/היא לא", "doesn't": "לא (לפני פועל)", "wears": "לובש / מרכיב", "very": "מאוד", "but": "אבל", "and": "ו-", "too": "גם", "also": "גם", "his": "שלו", "her": "שלה", "their": "שלהם", "my": "שלי", "we": "אנחנו", "they": "הם", "are": "(אנחנו/הם) - איך", "meet": "תכירו", "name": "שם", "same": "אותו", "different": "שונה", "from": "מ-", "rich": "עשיר", "poor": "עני", "together": "ביחד", "loves": "אוהב מאוד", "love": "אוהבת מאוד", "plays": "משחק", "every": "כל", "day": "יום", "after": "אחרי", "school": "בית ספר", "with": "עם", "baby": "תינוקת", "years": "שנים", "old": "בן / בת (גיל)", "twelve": "12", "seven": "7", "three": "3", "two": "2", "usually": "בדרך כלל", "sometimes": "לפעמים", "reads": "קוראת", "home": "בית", "cat": "חתול", "its": "שלו (של חיה)", "little": "קטן/ה", "big": "גדול/ה", "eyes": "עיניים", "hair": "שיער", "who": "מי", "what": "מה", "color": "צבע", "how": "איך", "many": "הרבה", "where": "איפה", "why": "למה", "because": "כי", "does": "(מילת שאלה)", "do": "(מילת שאלה)", "brothers": "אחים", "sister": "אחות", "or": "או", "library": "ספרייה", "class": "כיתה", "friend": "חבר/ה", "best": "הכי טוב", "books": "ספרים", "grandpa": "סבא", "seventy": "70", "like": "כמו", "me": "אני / אותי", "gray": "אפור", "white": "לבן", "young": "צעיר", "sings": "שרה", "dances": "רוקדת", "all": "כל", "computers": "מחשבים", "morning": "בוקר", "good": "טוב/ה", "friends": "חברים", "four": "4", "names": "שמות", "green": "ירוק", "mom": "אמא", "dad": "אבא", "teacher": "מורה", "doctor": "רופא", "don't": "לא (אנחנו)", "cats": "חתולים", "dog": "כלב", "today": "היום", "there": "יש (שם)", "new": "חדש", "boy": "ילד", "our": "שלנו", "eleven": "11", "england": "אנגליה", "know": "יודע", "hebrew": "עברית", "at": "ב-", "break": "הפסקה", "him": "אותו", "player": "שחקן", "now": "עכשיו", "talks": "מדבר", "think": "חושבת", "tomorrow": "מחר", "wants": "רוצה", "to": "ל-", "come": "לבוא", "birthday": "יום הולדת", "party": "מסיבה", "in": "ב-", "ten": "10", "noisy": "רעשן", "quiet": "שקט", "clever": "חכם", "funny": "מצחיק", "lazy": "עצלן", "kind": "טוב לב", "strong": "חזק", "tall": "גבוה", "short": "נמוך / קצר", "thin": "רזה", "glasses": "משקפיים", "beard": "זקן", "long": "ארוך", "lot": "הרבה", "a": "(אחד, אחת)", "the": "ה-", "this": "זה / זאת"}, "worksheet": null, "errs": [["\\b(he|she|it|ben|emma|sam|mia|my [a-z]+) have\\b", "אחרי he, she או שם של מישהו בא has ולא have. למשל: He has black hair."], ["\\b(he|she|ben|emma|sam|mia|[a-z]+) is (long |short |curly )?(black|brown|red|blue|green|long|short|curly) (hair|eyes)\\b", "על שיער ועיניים אומרים has: She has long hair."], ["\\b(he|she|ben|emma|sam|mia) has (tall|thin|funny|clever|quiet|friendly|strong|lazy|kind|noisy|busy|\\d+|ten|eleven|twelve)\\b", "על איך מישהו (גבוה, מצחיק, בן כמה) אומרים is: He is tall."], ["^(he|she|ben|emma|sam|mia) (very )?(tall|thin|funny|clever|quiet|friendly|strong|lazy|kind|noisy|short)\\b", "חסר is באמצע: He is funny."], ["\\bhair (black|brown|red|long|short|curly)\\b", "באנגלית הצבע בא לפני: black hair (ולא hair black)."], ["\\beyes (blue|brown|green|black)\\b", "באנגלית הצבע בא לפני: blue eyes (ולא eyes blue)."], ["\\bis not have\\b", "לא אומרים isn't have. אומרים: He doesn't have a sister."]], "stations": [{"id": "words1", "type": "words", "t": "המילים של היום", "icon": "🔤", "words": [{"say": {"v": "n", "t": "tall"}, "he": "גבוה", "img": "tall"}, {"say": {"v": "n", "t": "short"}, "he": "נמוך / קצר", "img": "short"}, {"say": {"v": "n", "t": "thin"}, "he": "רזה", "img": "ben"}, {"say": {"v": "n", "t": "long hair"}, "he": "שיער ארוך", "img": "long_hair"}, {"say": {"v": "n", "t": "short hair"}, "he": "שיער קצר", "img": "short_hair"}, {"say": {"v": "n", "t": "curly hair"}, "he": "שיער מתולתל", "img": "curly_hair"}, {"say": {"v": "n", "t": "glasses"}, "he": "משקפיים", "img": "glasses"}, {"say": {"v": "n", "t": "blue eyes"}, "he": "עיניים כחולות", "img": "blue_eyes"}, {"say": {"v": "n", "t": "beard"}, "he": "זקן", "img": "beard"}, {"say": {"v": "n", "t": "black"}, "he": "שחור", "img": "black"}, {"say": {"v": "n", "t": "brown"}, "he": "חום", "img": "brown"}, {"say": {"v": "n", "t": "red"}, "he": "אדום / ג'ינג'י", "img": "red"}]}, {"id": "learn", "type": "learn", "t": "מכירים: is או has", "icon": "💡", "intro": {"img": "class_scene", "title": "היום לומדים לתאר מישהו", "board": [{"v": "g", "t": "Ben is tall."}, {"v": "g", "t": "He has black hair."}, {"v": "g", "t": "He wears glasses."}, {"v": "g", "t": "He isn't quiet!"}], "note": "לוחצים על משפט כדי לשמוע אותו"}, "cards": [{"frame": "He is", "he": "הוא (איך הוא)", "explain": "is מתאר איך מישהו: גבוה, רזה, מצחיק, בן כמה. בעברית אומרים 'הוא גבוה' בלי מילה באמצע, באנגלית חייבים is.", "ex": [[{"v": "g", "t": "Ben is tall."}, "בן גבוה.", "tall"], [{"v": "g", "t": "He is thin."}, "הוא רזה.", "ben"], [{"v": "g", "t": "He is twelve."}, "הוא בן 12.", "ben"]], "check": {"q": "על מי מדברים?", "say": {"v": "n", "t": "He is very tall."}, "opts": ["tall", "short"]}}, {"frame": "He has", "he": "יש לו", "explain": "has אומר מה יש למישהו: שיער, עיניים, משקפיים, אחים. בעברית 'יש לו שיער שחור', באנגלית He has black hair. שימו לב: הצבע בא לפני השיער.", "ex": [[{"v": "g", "t": "He has black hair."}, "יש לו שיער שחור.", "ben"], [{"v": "g", "t": "Emma has long hair."}, "לאמה יש שיער ארוך.", "long_hair"], [{"v": "g", "t": "Sam has red hair."}, "לסאם יש שיער ג'ינג'י.", "sam"]], "check": {"q": "על מי מדברים?", "say": {"v": "n", "t": "She has curly hair."}, "opts": ["curly_hair", "short_hair"]}}, {"frame": "He wears", "he": "הוא לובש / מרכיב", "explain": "על משקפיים ובגדים אומרים wears. He wears glasses = הוא מרכיב משקפיים.", "ex": [[{"v": "g", "t": "Ben wears glasses."}, "בן מרכיב משקפיים.", "ben"], [{"v": "g", "t": "She wears glasses too."}, "גם היא מרכיבה משקפיים.", "glasses"]], "check": {"q": "על מי מדברים?", "say": {"v": "n", "t": "She wears red glasses."}, "opts": ["glasses", "blue_eyes"]}}, {"frame": "He isn't", "he": "הוא לא", "explain": "כדי להגיד 'לא' על is: isn't. כדי להגיד 'אין לו': doesn't have. אף פעם לא isn't have.", "ex": [[{"v": "g", "t": "Ben isn't short."}, "בן לא נמוך.", "tall"], [{"v": "g", "t": "Emma doesn't have glasses."}, "לאמה אין משקפיים.", "emma"], [{"v": "g", "t": "Sam isn't lazy."}, "סאם לא עצלן.", "strong"]], "check": {"q": "על מי מדברים?", "say": {"v": "n", "t": "He isn't tall."}, "opts": ["short", "tall"]}}, {"rule": true, "rows": [["is", "tall · funny · twelve"], ["has", "black hair · a sister"], ["isn't", "לא (איך)"], ["doesn't have", "אין לו"]], "note": "שאלו את עצמכם: זה משהו שהוא (is) או משהו שיש לו (has)?"}]}, {"id": "sort", "type": "sort", "t": "is או has?", "icon": "🗂️", "bins": ["is", "has"], "tips": ["זה משהו שהוא: איך הוא נראה או מרגיש. אז is.", "זה משהו שיש לו (שיער, עיניים, אחים). אז has."], "items": [["tall", 0, {"v": "n", "t": "He is tall."}, {"v": "n", "t": "tall"}], ["black hair", 1, {"v": "n", "t": "He has black hair."}, {"v": "n", "t": "black hair"}], ["funny", 0, {"v": "n", "t": "He is funny."}, {"v": "n", "t": "funny"}], ["blue eyes", 1, {"v": "n", "t": "She has blue eyes."}, {"v": "n", "t": "blue eyes"}], ["twelve", 0, {"v": "n", "t": "She is twelve."}, {"v": "n", "t": "twelve"}], ["a little sister", 1, {"v": "n", "t": "He has a little sister."}, {"v": "n", "t": "a little sister"}], ["thin", 0, {"v": "n", "t": "He is thin."}, {"v": "n", "t": "thin"}], ["a big family", 1, {"v": "n", "t": "He has a big family."}, {"v": "n", "t": "a big family"}], ["clever", 0, {"v": "n", "t": "She is clever."}, {"v": "n", "t": "clever"}], ["long hair", 1, {"v": "n", "t": "She has long hair."}, {"v": "n", "t": "long hair"}]]}, {"id": "syll", "type": "syll", "t": "מילים ארוכות", "icon": "✂️", "intro": [["מילה ארוכה היא בדרך כלל כמה חלקים קטנים", "some + times = sometimes", "קודם מוצאים את החלקים, ואז קוראים אותם ביחד"], ["הרבה מילים הן מילה מוכרת + סוף", "friend + ly = friendly · teach + er = teacher", "אל תנחשו לפי ההתחלה! קוראים עד הסוף"]], "items": [{"say": {"v": "n", "t": "sometimes"}, "parts": ["some", "times"], "he": "לפעמים", "like": ["something", "somewhere"]}, {"say": {"v": "n", "t": "football"}, "parts": ["foot", "ball"], "he": "כדורגל", "like": ["basketball", "footprint"]}, {"say": {"v": "n", "t": "classroom"}, "parts": ["class", "room"], "he": "כיתה", "like": ["classmate", "bathroom"]}, {"say": {"v": "n", "t": "birthday"}, "parts": ["birth", "day"], "he": "יום הולדת", "like": ["bathroom", "Thursday"]}, {"say": {"v": "n", "t": "everybody"}, "parts": ["every", "body"], "he": "כולם", "like": ["everything", "everywhere"]}, {"say": {"v": "n", "t": "homework"}, "parts": ["home", "work"], "he": "שיעורי בית", "like": ["housework", "homemade"]}, {"say": {"v": "n", "t": "friendly"}, "parts": ["friend", "ly"], "he": "חברותי", "like": ["friend", "Friday"]}, {"say": {"v": "n", "t": "teacher"}, "parts": ["teach", "er"], "he": "מורה", "like": ["teaches", "teaching"]}, {"say": {"v": "n", "t": "glasses"}, "parts": ["glass", "es"], "he": "משקפיים", "like": ["classes", "grasses"]}, {"say": {"v": "n", "t": "usually"}, "parts": ["usual", "ly"], "he": "בדרך כלל", "like": ["useful", "unusual"]}]}, {"id": "solo1", "type": "solo", "t": "עכשיו לבד", "icon": "🦸", "title": "My Grandpa", "img": "beard", "text": [{"v": "b", "t": "This is my grandpa, Joe."}, {"v": "b", "t": "He is seventy years old."}, {"v": "b", "t": "He is tall and thin, like me."}, {"v": "b", "t": "He has short gray hair and a long white beard."}, {"v": "b", "t": "He has blue eyes and he wears big glasses."}, {"v": "b", "t": "He isn't young, but he is very funny."}], "qs": [{"q": {"v": "n", "t": "How old is Grandpa Joe?"}, "he": "בן כמה סבא ג'ו?", "ans": 1, "opts": ["seventy", "seven", "seventeen"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "What color is his beard?"}, "he": "באיזה צבע הזקן שלו?", "ans": 3, "opts": ["white", "gray", "black"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "What color are his eyes?"}, "he": "באיזה צבע העיניים שלו?", "ans": 4, "opts": ["blue", "brown", "white"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Grandpa Joe is short."}, "he": "סבא ג'ו נמוך. נכון או לא?", "ans": 2, "opts": [false], "kind": "tf", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Does he wear glasses?"}, "he": "האם הוא מרכיב משקפיים?", "ans": 4, "opts": ["Yes, he does.", "No, he doesn't."], "kind": "pick", "re": null, "ex": null, "fr": null}]}, {"id": "words2", "type": "words", "t": "המילים של היום", "icon": "🔤", "words": [{"say": {"v": "n", "t": "funny"}, "he": "מצחיק", "img": "funny"}, {"say": {"v": "n", "t": "clever"}, "he": "חכם", "img": "clever"}, {"say": {"v": "n", "t": "quiet"}, "he": "שקט", "img": "quiet"}, {"say": {"v": "n", "t": "noisy"}, "he": "רעשן", "img": "noisy"}, {"say": {"v": "n", "t": "friendly"}, "he": "חברותי", "img": "friendly"}, {"say": {"v": "n", "t": "kind"}, "he": "נחמד, טוב לב", "img": "kind"}, {"say": {"v": "n", "t": "lazy"}, "he": "עצלן", "img": "lazy"}, {"say": {"v": "n", "t": "strong"}, "he": "חזק", "img": "strong"}, {"say": {"v": "n", "t": "busy"}, "he": "עסוק", "img": "busy"}]}, {"id": "match", "type": "match", "t": "התאמה", "icon": "🔗", "rounds": [[[{"v": "n", "t": "He is very tall."}, "tall"], [{"v": "n", "t": "She has curly hair."}, "curly_hair"], [{"v": "n", "t": "He has a beard."}, "beard"], [{"v": "n", "t": "She wears glasses."}, "glasses"]], [[{"v": "n", "t": "He is lazy."}, "lazy"], [{"v": "n", "t": "She is quiet."}, "quiet"], [{"v": "n", "t": "He is very noisy!"}, "noisy"], [{"v": "n", "t": "He is strong."}, "strong"]], [[{"v": "n", "t": "She is very busy."}, "busy"], [{"v": "n", "t": "He is kind."}, "kind"], [{"v": "n", "t": "She is clever."}, "clever"], [{"v": "n", "t": "She is friendly."}, "friendly"]]]}, {"id": "choose", "type": "choose", "t": "משלימים", "icon": "🧩", "items": [{"s": "Ben ___ tall.", "a": "is", "img": "tall", "opts": ["is", "has"], "tip": "", "say": {"v": "n", "t": "Ben is tall."}}, {"s": "Emma ___ long hair.", "a": "has", "img": "long_hair", "opts": ["is", "has"], "tip": "", "say": {"v": "n", "t": "Emma has long hair."}}, {"s": "Sam ___ red hair.", "a": "has", "img": "sam", "opts": ["is", "has"], "tip": "", "say": {"v": "n", "t": "Sam has red hair."}}, {"s": "Mia ___ seven years old.", "a": "is", "img": "mia", "opts": ["is", "has"], "tip": "", "say": {"v": "n", "t": "Mia is seven years old."}}, {"s": "Emma ___ very clever.", "a": "is", "img": "clever", "opts": ["is", "has"], "tip": "", "say": {"v": "n", "t": "Emma is very clever."}}, {"s": "Sam ___ three big brothers.", "a": "has", "img": "brothers", "opts": ["is", "has"], "tip": "", "say": {"v": "n", "t": "Sam has three big brothers."}}, {"s": "Ben ___ glasses.", "a": "wears", "img": "ben", "opts": ["is", "wears"], "tip": "על משקפיים אומרים wears.", "say": {"v": "n", "t": "Ben wears glasses."}}, {"s": "Ben is funny, but he ___ very quiet.", "a": "isn't", "img": "funny", "opts": ["isn't", "doesn't have"], "tip": "quiet זה איך הוא, אז isn't.", "say": {"v": "n", "t": "Ben is funny, but he isn't very quiet."}}, {"s": "Emma ___ a brother.", "a": "doesn't have", "img": "emma", "opts": ["isn't", "doesn't have"], "tip": "אח זה משהו שיש או אין, אז doesn't have.", "say": {"v": "n", "t": "Emma doesn't have a brother."}}, {"s": "Mia ___ tall. She is small.", "a": "isn't", "img": "mia", "opts": ["isn't", "doesn't have"], "tip": "tall זה איך היא, אז isn't.", "say": {"v": "n", "t": "Mia isn't tall. She is small."}}, {"s": "Sam is strong ___ friendly.", "a": "and", "img": "strong", "opts": ["and", "but"], "tip": "שני דברים טובים: and.", "say": {"v": "n", "t": "Sam is strong and friendly."}}, {"s": "Ben is tall, ___ Sam isn't.", "a": "but", "img": "best_friends", "opts": ["and", "but"], "tip": "משהו הפוך: but.", "say": {"v": "n", "t": "Ben is tall, but Sam isn't."}}]}, {"id": "qwords", "type": "qwords", "t": "בלש שאלות", "icon": "🔍", "learn": [[{"v": "n", "t": "Who"}, "מי", "התשובה: אדם", "Ben"], [{"v": "n", "t": "What"}, "מה", "התשובה: דבר", "football"], [{"v": "n", "t": "What color"}, "איזה צבע", "התשובה: צבע", "black"], [{"v": "n", "t": "How many"}, "כמה", "התשובה: מספר", "two"], [{"v": "n", "t": "How old"}, "בן כמה", "התשובה: גיל", "twelve"], [{"v": "n", "t": "Where"}, "איפה", "התשובה: מקום", "at school"], [{"v": "n", "t": "Why"}, "למה", "התשובה מתחילה ב-because", "because..."]], "items": [{"say": {"v": "n", "t": "Who has red hair?"}, "opts": ["Sam", "red", "three"]}, {"say": {"v": "n", "t": "What color are Emma's eyes?"}, "opts": ["blue", "Emma", "twelve"]}, {"say": {"v": "n", "t": "How many brothers does Sam have?"}, "opts": ["three", "Sam", "big"]}, {"say": {"v": "n", "t": "How old is Mia?"}, "opts": ["seven", "Mia", "small"]}, {"say": {"v": "n", "t": "Where is Ben?"}, "opts": ["at school", "Ben", "tall"]}, {"say": {"v": "n", "t": "What does Ben love?"}, "opts": ["football", "Ben", "two"]}, {"say": {"v": "n", "t": "Who is very clever?"}, "opts": ["Emma", "clever", "at home"]}, {"say": {"v": "n", "t": "Why is Ben happy?"}, "opts": ["because he has a new ball", "Ben is happy", "at school"]}, {"say": {"v": "n", "t": "What color is Ben's hair?"}, "opts": ["black", "short", "Ben"]}, {"say": {"v": "n", "t": "How many children are in the family?"}, "opts": ["five", "children", "big"]}]}, {"id": "solo2", "type": "solo", "t": "עכשיו לבד", "icon": "🦸", "title": "Two Sisters", "img": "friendly", "text": [{"v": "n", "t": "Lily and Noa are sisters."}, {"v": "n", "t": "Lily is ten and Noa is twelve."}, {"v": "n", "t": "Lily is very noisy and funny."}, {"v": "n", "t": "She sings and dances all day!"}, {"v": "n", "t": "Noa isn't noisy. She is quiet and clever."}, {"v": "n", "t": "She loves books and computers."}, {"v": "n", "t": "Lily is lazy in the morning, but Noa isn't."}, {"v": "n", "t": "They are very different, but they are good friends."}], "qs": [{"q": {"v": "n", "t": "Who is twelve?"}, "he": "מי בת שתים עשרה?", "ans": 1, "opts": ["Noa", "Lily", "ten"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Who is noisy?"}, "he": "מי רעשנית?", "ans": 2, "opts": ["Lily", "Noa"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "What does Noa love?"}, "he": "מה נועה אוהבת?", "ans": 5, "opts": ["books and computers", "singing and dancing", "the morning"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Noa is lazy in the morning."}, "he": "נועה עצלנית בבוקר. נכון או לא?", "ans": 6, "opts": [false], "kind": "tf", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Are the sisters the same?"}, "he": "האם האחיות אותו דבר?", "ans": 7, "opts": ["No, they are different.", "Yes, they are the same."], "kind": "pick", "re": null, "ex": null, "fr": null}]}, {"id": "words3", "type": "words", "t": "המילים של היום", "icon": "🔤", "words": [{"say": {"v": "n", "t": "family"}, "he": "משפחה", "img": "family_big"}, {"say": {"v": "n", "t": "parents"}, "he": "הורים", "img": "parents"}, {"say": {"v": "n", "t": "brothers"}, "he": "אחים", "img": "brothers"}, {"say": {"v": "n", "t": "little sister"}, "he": "אחות קטנה", "img": "mia"}, {"say": {"v": "n", "t": "best friend"}, "he": "החבר הכי טוב", "img": "best_friends"}, {"say": {"v": "n", "t": "baby"}, "he": "תינוק", "img": "baby"}]}, {"id": "read", "type": "read", "t": "קוראים: Meet Sam", "icon": "📖", "title": "Meet Sam", "lines": [{"say": {"v": "b", "t": "Meet Sam. He is Ben's friend."}, "he": "תכירו את סאם. הוא החבר של בן.", "add": "sam", "q": {"t": "Who is Sam?", "kind": "word", "opts": ["Ben's friend", "Ben's brother"]}}, {"say": {"v": "b", "t": "Sam has red hair and blue eyes."}, "he": "לסאם יש שיער ג'ינג'י ועיניים כחולות.", "q": {"t": "What color is Sam's hair?", "kind": "word", "opts": ["red", "black"]}}, {"say": {"v": "b", "t": "He is strong and very friendly."}, "he": "הוא חזק וחברותי מאוד.", "add": "strong", "q": {"t": "What is Sam like?", "kind": "word", "opts": ["strong", "lazy"]}}, {"say": {"v": "b", "t": "Sam has a big family."}, "he": "לסאם יש משפחה גדולה.", "add": "family_big"}, {"say": {"v": "b", "t": "He has three big brothers and a little sister."}, "he": "יש לו שלושה אחים גדולים ואחות קטנה.", "add": "brothers", "q": {"t": "How many brothers does Sam have?", "kind": "word", "opts": ["three", "one"]}}, {"say": {"v": "b", "t": "His sister's name is Mia. She is seven."}, "he": "השם של אחותו הוא מיה. היא בת שבע.", "add": "mia", "q": {"t": "How old is Mia?", "kind": "word", "opts": ["seven", "seventeen"]}}, {"say": {"v": "b", "t": "Mia has long red hair too."}, "he": "גם למיה יש שיער ג'ינג'י ארוך.", "q": {"t": "Who has long red hair?", "kind": "word", "opts": ["Mia", "Sam's brother"]}}, {"say": {"v": "b", "t": "Sam loves his family, and they love him."}, "he": "סאם אוהב את המשפחה שלו, והם אוהבים אותו."}], "tf": [[{"v": "n", "t": "Sam has black hair."}, false], [{"v": "n", "t": "Sam has a big family."}, true], [{"v": "n", "t": "Mia is Sam's sister."}, true], [{"v": "n", "t": "Sam has two brothers."}, false], [{"v": "n", "t": "Mia has short hair."}, false]]}, {"id": "find", "type": "find", "t": "איפה התשובה?", "icon": "🎯", "title": "Emma", "text": [{"v": "g", "t": "This is Emma."}, {"v": "g", "t": "She is twelve years old."}, {"v": "g", "t": "She has long brown hair and blue eyes."}, {"v": "g", "t": "She isn't very tall."}, {"v": "g", "t": "Emma is clever and quiet."}, {"v": "g", "t": "She loves books."}, {"v": "g", "t": "She usually reads at home after school."}, {"v": "g", "t": "Emma doesn't have brothers or sisters, but she has a cat."}, {"v": "g", "t": "Its name is Pepper."}], "qs": [{"q": {"v": "n", "t": "How old is Emma?"}, "he": "בת כמה אמה?", "ans": 1, "opts": ["twelve", "ten", "seven"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "What color are Emma's eyes?"}, "he": "באיזה צבע העיניים של אמה?", "ans": 2, "opts": ["blue", "brown", "long"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Is Emma tall?"}, "he": "האם אמה גבוהה?", "ans": 3, "opts": ["No, she isn't.", "Yes, she is."], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "What does Emma love?"}, "he": "מה אמה אוהבת?", "ans": 5, "opts": ["books", "football", "her brother"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "When does Emma read?"}, "he": "מתי אמה קוראת?", "ans": 6, "opts": ["after school", "in the morning", "at school"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Does Emma have brothers?"}, "he": "האם יש לאמה אחים?", "ans": 7, "opts": ["No, she doesn't.", "Yes, she does."], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "What is the cat's name?"}, "he": "איך קוראים לחתול?", "ans": 8, "opts": ["Pepper", "Emma", "Ben"], "kind": "pick", "re": null, "ex": null, "fr": null}]}, {"id": "listen", "type": "listen", "t": "על מי מדברים?", "icon": "👂", "items": [{"who": null, "say": {"v": "n", "t": "He has red hair and blue eyes."}, "opts": ["sam", "ben"]}, {"who": null, "say": {"v": "n", "t": "She has long brown hair."}, "opts": ["emma", "mia"]}, {"who": null, "say": {"v": "n", "t": "He is tall and he wears glasses."}, "opts": ["ben", "sam"]}, {"who": null, "say": {"v": "n", "t": "She is seven. She has red hair."}, "opts": ["mia", "emma"]}, {"who": null, "say": {"v": "n", "t": "He has a beard."}, "opts": ["beard", "parents"]}, {"who": null, "say": {"v": "n", "t": "She is quiet. She loves books."}, "opts": ["quiet", "friendly"]}, {"who": null, "say": {"v": "n", "t": "He is very funny."}, "opts": ["funny", "lazy"]}, {"who": null, "say": {"v": "n", "t": "They are best friends."}, "opts": ["best_friends", "brothers"]}, {"who": null, "say": {"v": "n", "t": "He isn't tall."}, "opts": ["short", "tall"]}, {"who": null, "say": {"v": "n", "t": "She doesn't have long hair."}, "opts": ["short_hair", "long_hair"]}]}, {"id": "solo3", "type": "solo", "t": "עכשיו לבד", "icon": "🦸", "title": "Hi! I am Mia", "img": "mia", "text": [{"v": "g", "t": "Hi! I am Mia and I am seven years old."}, {"v": "g", "t": "I have long red hair and green eyes."}, {"v": "g", "t": "I have four big brothers."}, {"v": "g", "t": "Their names are Tom, Dan, Josh and Sam."}, {"v": "g", "t": "Tom and Dan are very tall."}, {"v": "g", "t": "Sam isn't very tall, but he is strong."}, {"v": "g", "t": "My brothers are noisy, but they are very kind to me."}, {"v": "g", "t": "My mom is a teacher and my dad is a doctor."}, {"v": "g", "t": "We don't have a dog, but we have two cats."}], "qs": [{"q": {"v": "n", "t": "How old is Mia?"}, "he": "בת כמה מיה?", "ans": 0, "opts": ["seven", "seventeen", "ten"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "What color are Mia's eyes?"}, "he": "באיזה צבע העיניים של מיה?", "ans": 1, "opts": ["green", "red", "blue"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "How many brothers does Mia have?"}, "he": "כמה אחים יש למיה?", "ans": 2, "opts": ["four", "three", "two"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Who is strong?"}, "he": "מי חזק?", "ans": 5, "opts": ["Sam", "Tom", "Mia"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "What does Mia's mom do?"}, "he": "מה אמא של מיה עושה?", "ans": 7, "opts": ["She is a teacher.", "She is a doctor.", "She is a nurse."], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Does Mia have a dog?"}, "he": "האם יש למיה כלב? כותבים תשובה", "ans": 8, "opts": null, "kind": "write", "re": "no.*|(she|mia) (does not have|has) .+", "ex": "No, she doesn't. She has two cats.", "fr": null}]}, {"id": "words4", "type": "words", "t": "המילים של היום", "icon": "🔤", "words": [{"say": {"v": "n", "t": "class"}, "he": "כיתה", "img": "class_scene"}, {"say": {"v": "n", "t": "football"}, "he": "כדורגל", "img": "football"}, {"say": {"v": "n", "t": "together"}, "he": "ביחד", "img": "together"}, {"say": {"v": "n", "t": "after school"}, "he": "אחרי בית הספר", "img": "after_school"}, {"say": {"v": "n", "t": "books"}, "he": "ספרים", "img": "book"}]}, {"id": "school", "type": "find", "paper": true, "t": "טקסט כמו בבית ספר", "icon": "📄", "title": "My Best Friend", "unit": "Unit 1", "text": [{"v": "g", "t": "Hi! My name is Emma."}, {"v": "g", "t": "Meet Ben."}, {"v": "g", "t": "He is my best friend."}, {"v": "g", "t": "We are in the same class."}, {"v": "g", "t": "Ben is tall and thin."}, {"v": "g", "t": "He has short black hair and brown eyes."}, {"v": "g", "t": "He wears glasses."}, {"v": "g", "t": "Ben is very funny, but he isn't very quiet!"}, {"v": "g", "t": "Ben has a big family."}, {"v": "g", "t": "He has two brothers and a baby sister."}, {"v": "g", "t": "His family isn't rich, but they are very happy together."}, {"v": "g", "t": "Ben loves football."}, {"v": "g", "t": "He plays with his brothers every day after school."}, {"v": "g", "t": "I am very different from Ben."}, {"v": "g", "t": "I am quiet and I love books."}, {"v": "g", "t": "But we are best friends!"}], "notes": [["best friend", "החבר הכי טוב"], ["glasses", "משקפיים"], ["rich", "עשיר"]], "qs": [{"q": {"v": "n", "t": "Who is Emma's best friend?"}, "he": "מי החבר הכי טוב של אמה?", "ans": 2, "opts": ["Ben", "Sam", "Mia"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "What color is Ben's hair?"}, "he": "באיזה צבע השיער של בן?", "ans": 5, "opts": ["black", "brown", "red"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "How many brothers does Ben have?"}, "he": "כמה אחים יש לבן?", "ans": 9, "opts": ["two", "one", "three"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Who is very funny?"}, "he": "מי מצחיק מאוד?", "ans": 7, "opts": ["Ben", "Emma"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Ben is short."}, "he": "בן נמוך. נכון או לא?", "ans": 4, "opts": [false], "kind": "tf", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Ben's family is very rich."}, "he": "המשפחה של בן עשירה מאוד. נכון או לא?", "ans": 10, "opts": [false], "kind": "tf", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "What does Ben do after school?"}, "he": "מה בן עושה אחרי בית הספר?", "ans": 12, "opts": ["He plays football with his brothers.", "He reads books.", "He goes to class."], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "What do you know about Ben's family?"}, "he": "מה אתם יודעים על המשפחה של בן? כותבים משפט אחד", "ans": 9, "opts": null, "kind": "write", "re": ".*(big family|brothers|baby sister|a sister|happy|not rich|isn't rich).*", "ex": "He has two brothers and a baby sister.", "fr": "He has ___ ."}, {"q": {"v": "n", "t": "Who would you like to meet, Ben or Emma? Why?"}, "he": "את מי הייתם רוצים לפגוש, את בן או את אמה? ולמה?", "ans": null, "opts": null, "kind": "write", "re": "(i would like to meet |i want to meet |i like )?(ben|emma)( because)? (he|she) (is|has|loves|plays|wears) .+", "ex": "Ben, because he is funny.", "fr": "___, because he / she is ___ ."}]}, {"id": "solo4", "type": "solo", "t": "עכשיו לבד", "icon": "🦸", "title": "A New Boy in Class", "img": "class_scene", "text": [{"v": "g", "t": "Today there is a new boy in our class."}, {"v": "g", "t": "His name is Leo and he is eleven years old."}, {"v": "g", "t": "Leo is from England."}, {"v": "g", "t": "He is short and he has curly brown hair."}, {"v": "g", "t": "He is very quiet, because he doesn't know Hebrew."}, {"v": "g", "t": "At break, Ben and Sam play football with him."}, {"v": "g", "t": "Leo is a very good player!"}, {"v": "g", "t": "Now he isn't quiet. He is happy and he talks a lot."}, {"v": "g", "t": "I think Leo is very friendly."}, {"v": "g", "t": "Tomorrow he wants to come to my birthday party."}], "qs": [{"q": {"v": "n", "t": "Where is Leo from?"}, "he": "מאיפה ליאו?", "ans": 2, "opts": ["England", "Israel", "school"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "How old is Leo?"}, "he": "בן כמה ליאו?", "ans": 1, "opts": ["eleven", "seven", "twelve"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Why is Leo quiet?"}, "he": "למה ליאו שקט?", "ans": 4, "opts": ["because he doesn't know Hebrew", "because he is lazy", "because he is sad"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Who plays football with Leo?"}, "he": "מי משחק כדורגל עם ליאו?", "ans": 5, "opts": ["Ben and Sam", "Emma and Mia", "his brothers"], "kind": "pick", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "Leo isn't a good player."}, "he": "ליאו לא שחקן טוב. נכון או לא?", "ans": 6, "opts": [false], "kind": "tf", "re": null, "ex": null, "fr": null}, {"q": {"v": "n", "t": "What is Leo like now?"}, "he": "איך ליאו עכשיו? כותבים משפט", "ans": 7, "opts": null, "kind": "write", "re": "(now )?(he|leo) is (very )?(happy|friendly|not quiet).*|(now )?(he|leo) talks a lot.*", "ex": "He is happy and he talks a lot.", "fr": null}, {"q": {"v": "n", "t": "Would you like to be Leo's friend? Why?"}, "he": "הייתם רוצים להיות חברים של ליאו? למה?", "ans": null, "opts": null, "kind": "write", "re": "(yes|no)\\b.*because .+", "ex": "Yes, because he is friendly.", "fr": "Yes / No, because ___ ."}]}, {"id": "write", "type": "write", "t": "כותבים על חבר", "icon": "✍️", "ok": "^(my [a-z ]+|i|he|she|[a-z]+) (am|is|is not|has|does not have|wears|loves|plays|likes) [a-z0-9' ]+$", "done": "כתבתם תיאור שלם של חבר באנגלית!", "q0": "כותבים על החבר או החברה הכי טובים, משפט אחרי משפט", "prompts": [{"q": "מי החבר/ה הכי טוב/ה שלך?", "fr": "My best friend is ___.", "ex": "My best friend is Noa.", "re": "my best friend is [a-z]+( [a-z]+)?"}, {"q": "בן או בת כמה?", "fr": "He / She is ___ years old.", "ex": "She is twelve years old.", "re": "(he|she) is (\\d+|nine|ten|eleven|twelve|thirteen|fourteen)( years old)?"}, {"q": "איזה שיער?", "fr": "He / She has ___ hair.", "ex": "She has long black hair.", "re": "(he|she) has [a-z ]*hair( and [a-z ]+ eyes)?"}, {"q": "איזה עיניים?", "fr": "He / She has ___ eyes.", "ex": "She has brown eyes.", "re": "(he|she) has [a-z ]*eyes"}, {"q": "איך הוא או היא? (מצחיק, חכם, שקט...)", "fr": "He / She is ___.", "ex": "She is funny and kind.", "re": "(he|she) is (very |so |really )?[a-z]+( and (very )?[a-z]+)?"}, {"q": "ומה הוא או היא לא?", "fr": "He / She isn't ___.", "ex": "She isn't lazy.", "re": "(he|she) is not (very )?[a-z]+"}]}, {"id": "test", "type": "test", "t": "מבחן ותעודה", "icon": "🏅", "pass": 0.7, "qs": [["c", {"s": "My dad ___ a beard.", "a": "has", "img": "beard", "opts": ["is", "has"], "tip": "", "say": {"v": "n", "t": "My dad has a beard."}}], ["c", {"s": "The baby ___ small.", "a": "is", "img": "baby", "opts": ["is", "has"], "tip": "", "say": {"v": "n", "t": "The baby is small."}}], ["c", {"s": "Sam ___ glasses.", "a": "doesn't wear", "img": "sam", "opts": ["isn't", "doesn't wear"], "tip": "glasses: doesn't wear.", "say": {"v": "n", "t": "Sam doesn't wear glasses."}}], ["c", {"s": "Emma ___ noisy. She is quiet.", "a": "isn't", "img": "quiet", "opts": ["isn't", "doesn't have"], "tip": "", "say": {"v": "n", "t": "Emma isn't noisy. She is quiet."}}], ["l", {"who": null, "say": {"v": "n", "t": "She has short hair and she is friendly."}, "opts": ["short_hair", "curly_hair"]}], ["l", {"who": null, "say": {"v": "n", "t": "He is very lazy."}, "opts": ["lazy", "strong"]}], ["s", {"say": {"v": "n", "t": "grandmother"}, "parts": ["grand", "mother"], "he": "סבתא", "like": ["grandfather", "grandparent"]}], ["s", {"say": {"v": "n", "t": "weekend"}, "parts": ["week", "end"], "he": "סוף שבוע", "like": ["weekday", "weekly"]}], ["f", {"text": [{"v": "n", "t": "This is Dan."}, {"v": "n", "t": "He is eleven years old."}, {"v": "n", "t": "He has curly brown hair."}, {"v": "n", "t": "Dan has two sisters but he doesn't have brothers."}, {"v": "n", "t": "He is kind and very noisy!"}], "q": {"q": {"v": "n", "t": "How many sisters does Dan have?"}, "he": "כמה אחיות יש לדן?", "ans": 3, "opts": ["two", "eleven", "no sisters"], "kind": "pick", "re": null, "ex": null, "fr": null}}], ["f", {"text": [{"v": "n", "t": "This is Dan."}, {"v": "n", "t": "He is eleven years old."}, {"v": "n", "t": "He has curly brown hair."}, {"v": "n", "t": "Dan has two sisters but he doesn't have brothers."}, {"v": "n", "t": "He is kind and very noisy!"}], "q": {"q": {"v": "n", "t": "Dan is quiet."}, "he": "דן שקט. נכון או לא?", "ans": 4, "opts": [false], "kind": "tf", "re": null, "ex": null, "fr": null}}], ["w", {"q": "כותבים משפט על סאם", "img": "sam", "fr": "He has ___ .", "ex": "He has red hair.", "re": "(he|sam) (has|is|wears) .+"}]]}]}}, "times": {"b_he_has_blue_eyes_and_he_wears_big_glasses": [[0.0, 0.17], [0.24, 0.41], [0.48, 0.72], [0.77, 0.99], [1.02, 1.1], [1.14, 1.18], [1.22, 1.44], [1.51, 1.67], [1.7, 2.42]], "b_he_has_short_gray_hair_and_a_long_white_beard": [[0.0, 0.16], [0.23, 0.42], [0.49, 0.76], [0.8, 1.04], [1.13, 1.41], [1.5, 1.62], [1.7, 1.73], [1.78, 1.99], [2.06, 2.31], [2.38, 3.11]], "b_he_has_three_big_brothers_and_a_little_sister": [[0.0, 0.17], [0.26, 0.48], [0.55, 0.77], [0.84, 1.0], [1.07, 1.49], [1.56, 1.71], [1.75, 1.78], [1.82, 2.03], [2.07, 2.88]], "b_he_isn_t_young_but_he_is_very_funny": [[0.0, 0.16], [0.21, 0.44], [0.48, 0.79], [0.82, 0.97], [1.01, 1.06], [1.14, 1.24], [1.29, 1.49], [1.56, 2.28]], "b_he_is_seventy_years_old": [[0.0, 0.19], [0.23, 0.31], [0.35, 0.64], [0.67, 0.87], [0.95, 1.58]], "b_he_is_strong_and_very_friendly": [[0.0, 0.24], [0.31, 0.4], [0.43, 0.89], [0.99, 1.11], [1.16, 1.37], [1.44, 2.23]], "b_he_is_tall_and_thin_like_me": [[0.0, 0.16], [0.23, 0.34], [0.41, 0.82], [0.92, 1.03], [1.11, 1.51], [1.56, 1.8], [1.87, 2.42]], "b_his_sister_s_name_is_mia_she_is_seven": [[0.0, 0.2], [0.23, 0.6], [0.65, 0.81], [0.85, 0.93], [1.01, 1.38], [1.49, 1.65], [1.72, 1.79], [1.82, 2.51]], "b_meet_sam_he_is_ben_s_friend": [[0.0, 0.31], [0.38, 0.87], [0.94, 1.09], [1.14, 1.21], [1.28, 1.53], [1.57, 2.23]], "b_mia_has_long_red_hair_too": [[0.0, 0.35], [0.42, 0.57], [0.65, 0.85], [0.93, 1.1], [1.15, 1.35], [1.43, 2.09]], "b_sam_has_a_big_family": [[0.0, 0.31], [0.36, 0.46], [0.5, 0.53], [0.57, 0.72], [0.8, 1.62]], "b_sam_has_red_hair_and_blue_eyes": [[0.0, 0.34], [0.41, 0.56], [0.66, 0.84], [0.88, 1.07], [1.15, 1.25], [1.3, 1.52], [1.57, 2.04]], "b_sam_loves_his_family_and_they_love_him": [[0.0, 0.36], [0.44, 0.66], [0.71, 0.82], [0.89, 1.47], [1.51, 1.66], [1.7, 1.81], [1.88, 2.11], [2.16, 2.69]], "b_this_is_my_grandpa_joe": [[0.0, 0.24], [0.33, 0.41], [0.49, 0.57], [0.64, 1.02], [1.07, 1.67]], "g_at_break_ben_and_sam_play_football_with_him": [[0.0, 0.19], [0.26, 0.73], [0.96, 1.22], [1.26, 1.36], [1.43, 1.68], [1.75, 1.93], [2.0, 2.38], [2.42, 2.55], [2.6, 3.11]], "g_ben_has_a_big_family": [[0.0, 0.26], [0.33, 0.46], [0.51, 0.55], [0.64, 0.88], [0.99, 1.9]], "g_ben_isn_t_short": [[0.0, 0.27], [0.34, 0.59], [0.66, 1.39]], "g_ben_is_tall": [[0.0, 0.27], [0.35, 0.44], [0.53, 1.39]], "g_ben_is_tall_and_thin": [[0.0, 0.28], [0.35, 0.46], [0.55, 0.84], [0.91, 1.0], [1.07, 1.81]], "g_ben_is_very_funny_but_he_isn_t_very_quiet": [[0.0, 0.24], [0.31, 0.41], [0.51, 0.82], [0.93, 1.5], [1.73, 1.89], [1.93, 2.01], [2.14, 2.5], [2.57, 2.81], [2.89, 3.81]], "g_ben_loves_football": [[0.0, 0.3], [0.4, 0.65], [0.7, 1.58]], "g_ben_wears_glasses": [[0.0, 0.28], [0.35, 0.6], [0.67, 1.67]], "g_but_we_are_best_friends": [[0.0, 0.2], [0.27, 0.4], [0.44, 0.57], [0.64, 0.92], [1.0, 1.95]], "g_emma_doesn_t_have_brothers_or_sisters_but_she_has_a_cat": [[0.0, 0.27], [0.34, 0.6], [0.64, 0.8], [0.85, 1.18], [1.23, 1.32], [1.39, 2.01], [2.21, 2.39], [2.47, 2.67], [2.76, 2.96], [3.03, 3.06], [3.13, 3.95]], "g_emma_doesn_t_have_glasses": [[0.0, 0.26], [0.33, 0.58], [0.61, 0.77], [0.8, 1.76]], "g_emma_has_long_hair": [[0.0, 0.3], [0.35, 0.56], [0.66, 0.96], [1.06, 1.76]], "g_emma_is_clever_and_quiet": [[0.0, 0.3], [0.37, 0.48], [0.56, 0.93], [0.97, 1.06], [1.14, 1.95]], "g_he_has_black_hair": [[0.0, 0.2], [0.28, 0.46], [0.56, 0.87], [0.94, 1.62]], "g_he_has_short_black_hair_and_brown_eyes": [[0.0, 0.15], [0.2, 0.31], [0.38, 0.67], [0.72, 0.96], [1.01, 1.23], [1.32, 1.45], [1.53, 1.85], [1.93, 2.65]], "g_he_has_two_brothers_and_a_baby_sister": [[0.0, 0.16], [0.24, 0.43], [0.51, 0.74], [0.81, 1.24], [1.29, 1.39], [1.44, 1.46], [1.53, 1.83], [1.9, 2.74]], "g_he_isn_t_quiet": [[0.0, 0.19], [0.27, 0.56], [0.63, 1.58]], "g_he_is_my_best_friend": [[0.0, 0.19], [0.26, 0.37], [0.46, 0.56], [0.65, 0.92], [0.99, 1.72]], "g_he_is_short_and_he_has_curly_brown_hair": [[0.0, 0.17], [0.24, 0.33], [0.4, 0.73], [0.82, 1.01], [1.08, 1.14], [1.18, 1.31], [1.41, 1.75], [1.8, 2.02], [2.07, 2.69]], "g_he_is_thin": [[0.0, 0.22], [0.3, 0.42], [0.51, 1.35]], "g_he_is_twelve": [[0.0, 0.17], [0.24, 0.36], [0.44, 1.39]], "g_he_is_very_quiet_because_he_doesn_t_know_hebrew": [[0.0, 0.19], [0.26, 0.37], [0.5, 0.86], [0.94, 1.62], [1.94, 2.31], [2.36, 2.44], [2.57, 3.01], [3.05, 3.24], [3.37, 4.32]], "g_he_plays_with_his_brothers_every_day_after_school": [[0.0, 0.19], [0.27, 0.55], [0.57, 0.7], [0.73, 0.82], [0.91, 1.28], [1.42, 1.83], [1.92, 2.18], [2.26, 2.55], [2.63, 3.53]], "g_he_wears_glasses": [[0.0, 0.16], [0.21, 0.49], [0.56, 1.53]], "g_his_family_isn_t_rich_but_they_are_very_happy_together": [[0.0, 0.26], [0.34, 0.71], [0.76, 0.99], [1.06, 1.59], [1.95, 2.14], [2.17, 2.31], [2.38, 2.53], [2.62, 2.98], [3.09, 3.5], [3.58, 4.5]], "g_his_name_is_leo_and_he_is_eleven_years_old": [[0.0, 0.27], [0.35, 0.55], [0.58, 0.66], [0.74, 1.11], [1.47, 1.72], [1.81, 1.95], [2.02, 2.14], [2.23, 2.72], [2.79, 3.04], [3.12, 3.81]], "g_hi_i_am_mia_and_i_am_seven_years_old": [[0.0, 0.7], [1.06, 1.18], [1.31, 1.41], [1.49, 1.8], [1.89, 2.07], [2.15, 2.17], [2.24, 2.38], [2.51, 2.94], [2.98, 3.23], [3.31, 3.99]], "g_hi_my_name_is_emma": [[0.0, 0.61], [0.88, 1.04], [1.11, 1.3], [1.33, 1.42], [1.54, 2.28]], "g_its_name_is_pepper": [[0.0, 0.24], [0.33, 0.53], [0.57, 0.65], [0.76, 1.58]], "g_i_am_quiet_and_i_love_books": [[0.0, 0.08], [0.17, 0.27], [0.36, 0.86], [0.94, 1.07], [1.15, 1.18], [1.31, 1.59], [1.66, 2.46]], "g_i_am_very_different_from_ben": [[0.0, 0.08], [0.17, 0.29], [0.42, 0.85], [0.93, 1.3], [1.33, 1.47], [1.54, 2.23]], "g_i_have_four_big_brothers": [[0.0, 0.08], [0.21, 0.36], [0.43, 0.66], [0.74, 0.91], [0.97, 1.86]], "g_i_have_long_red_hair_and_green_eyes": [[0.0, 0.08], [0.19, 0.34], [0.41, 0.65], [0.72, 0.88], [0.95, 1.15], [1.2, 1.28], [1.36, 1.66], [1.74, 2.46]], "g_i_think_leo_is_very_friendly": [[0.0, 0.07], [0.2, 0.4], [0.48, 0.76], [0.84, 0.92], [0.99, 1.22], [1.31, 2.18]], "g_leo_is_a_very_good_player": [[0.0, 0.37], [0.46, 0.55], [0.59, 0.63], [0.76, 1.09], [1.14, 1.29], [1.33, 2.14]], "g_leo_is_from_england": [[0.0, 0.42], [0.51, 0.59], [0.66, 0.82], [0.91, 1.72]], "g_meet_ben": [[0.0, 0.31], [0.4, 1.16]], "g_my_brothers_are_noisy_but_they_are_very_kind_to_me": [[0.0, 0.22], [0.3, 0.66], [0.71, 0.84], [0.92, 1.68], [1.92, 2.1], [2.14, 2.28], [2.32, 2.45], [2.58, 3.04], [3.15, 3.52], [3.59, 3.66], [3.74, 4.32]], "g_my_mom_is_a_teacher_and_my_dad_is_a_doctor": [[0.0, 0.17], [0.24, 0.43], [0.51, 0.58], [0.63, 0.66], [0.71, 1.09], [1.18, 1.3], [1.37, 1.45], [1.54, 1.8], [1.85, 1.93], [2.0, 2.02], [2.07, 2.97]], "g_now_he_isn_t_quiet_he_is_happy_and_he_talks_a_lot": [[0.0, 0.24], [0.33, 0.41], [0.49, 0.76], [0.82, 1.5], [1.81, 1.97], [2.06, 2.17], [2.26, 2.76], [3.19, 3.39], [3.46, 3.53], [3.61, 3.99], [4.06, 4.09], [4.17, 4.83]], "g_sam_has_red_hair": [[0.0, 0.33], [0.4, 0.55], [0.64, 0.82], [0.87, 1.53]], "g_sam_isn_t_lazy": [[0.0, 0.36], [0.44, 0.66], [0.7, 1.49]], "g_sam_isn_t_very_tall_but_he_is_strong": [[0.0, 0.36], [0.44, 0.64], [0.67, 0.88], [0.95, 1.38], [1.42, 1.6], [1.68, 1.85], [1.93, 2.03], [2.11, 3.11]], "g_she_has_long_brown_hair_and_blue_eyes": [[0.0, 0.2], [0.27, 0.43], [0.52, 0.74], [0.79, 1.02], [1.09, 1.29], [1.33, 1.43], [1.51, 1.79], [1.86, 2.6]], "g_she_isn_t_very_tall": [[0.0, 0.19], [0.26, 0.51], [0.56, 0.8], [0.88, 1.72]], "g_she_is_twelve_years_old": [[0.0, 0.21], [0.28, 0.36], [0.43, 0.76], [0.79, 1.0], [1.07, 1.72]], "g_she_loves_books": [[0.0, 0.21], [0.31, 0.58], [0.66, 1.49]], "g_she_usually_reads_at_home_after_school": [[0.0, 0.2], [0.3, 0.69], [0.76, 0.99], [1.02, 1.09], [1.16, 1.38], [1.42, 1.64], [1.71, 2.51]], "g_she_wears_glasses_too": [[0.0, 0.2], [0.24, 0.49], [0.56, 1.02], [1.09, 1.76]], "g_their_names_are_tom_dan_josh_and_sam": [[0.0, 0.24], [0.31, 0.53], [0.57, 0.69], [0.73, 1.07], [1.1, 1.42], [1.46, 1.8], [1.83, 1.92], [1.99, 2.74]], "g_this_is_emma": [[0.0, 0.23], [0.3, 0.41], [0.53, 1.3]], "g_today_there_is_a_new_boy_in_our_class": [[0.0, 0.59], [0.82, 1.07], [1.1, 1.21], [1.28, 1.31], [1.44, 1.67], [1.76, 2.04], [2.09, 2.15], [2.19, 2.31], [2.38, 3.2]], "g_tomorrow_he_wants_to_come_to_my_birthday_party": [[0.0, 0.65], [0.73, 0.81], [0.89, 1.11], [1.16, 1.23], [1.31, 1.54], [1.59, 1.66], [1.74, 1.86], [1.95, 2.44], [2.51, 3.3]], "g_tom_and_dan_are_very_tall": [[0.0, 0.33], [0.37, 0.45], [0.49, 0.71], [0.76, 0.87], [0.94, 1.26], [1.35, 2.09]], "g_we_are_in_the_same_class": [[0.0, 0.16], [0.2, 0.31], [0.35, 0.41], [0.45, 0.53], [0.6, 0.89], [0.94, 1.86]], "g_we_don_t_have_a_dog_but_we_have_two_cats": [[0.0, 0.2], [0.24, 0.41], [0.45, 0.64], [0.67, 0.7], [0.77, 1.29], [1.49, 1.64], [1.68, 1.75], [1.82, 1.97], [2.01, 2.25], [2.33, 3.2]], "n_after_school": [[0.0, 0.37], [0.44, 1.39]], "n_are_the_sisters_the_same": [[0.0, 0.2], [0.23, 0.31], [0.41, 0.93], [0.99, 1.09], [1.17, 2.0]], "n_a_big_family": [[0.0, 0.13], [0.26, 0.55], [0.65, 1.67]], "n_a_little_sister": [[0.0, 0.09], [0.19, 0.51], [0.58, 1.58]], "n_baby": [[0.0, 1.02]], "n_beard": [[0.0, 0.97]], "n_ben_is_funny_but_he_isn_t_very_quiet": [[0.0, 0.3], [0.38, 0.5], [0.58, 1.18], [1.46, 1.65], [1.72, 1.85], [1.97, 2.36], [2.44, 2.81], [2.91, 4.04]], "n_ben_is_short": [[0.0, 0.34], [0.41, 0.49], [0.56, 1.39]], "n_ben_is_tall": [[0.0, 0.33], [0.41, 0.52], [0.6, 1.49]], "n_ben_is_tall_but_sam_isn_t": [[0.0, 0.33], [0.41, 0.5], [0.58, 1.24], [1.42, 1.61], [1.68, 2.03], [2.12, 2.93]], "n_ben_s_family_is_very_rich": [[0.0, 0.42], [0.49, 0.89], [0.96, 1.06], [1.15, 1.52], [1.65, 2.14]], "n_ben_wears_glasses": [[0.0, 0.3], [0.38, 0.65], [0.73, 1.9]], "n_best_friend": [[0.0, 0.42], [0.5, 1.44]], "n_birthday": [[0.0, 1.21]], "n_black": [[0.0, 0.93]], "n_black_hair": [[0.0, 0.45], [0.53, 1.35]], "n_blue_eyes": [[0.0, 0.37], [0.43, 1.39]], "n_books": [[0.0, 0.97]], "n_brothers": [[0.0, 1.11]], "n_brown": [[0.0, 1.16]], "n_busy": [[0.0, 0.97]], "n_class": [[0.0, 1.21]], "n_classroom": [[0.0, 1.3]], "n_clever": [[0.0, 1.07]], "n_curly_hair": [[0.0, 0.58], [0.67, 1.49]], "n_dan_has_two_sisters_but_he_doesn_t_have_brothers": [[0.0, 0.38], [0.49, 0.74], [0.82, 1.06], [1.15, 1.78], [2.15, 2.35], [2.38, 2.44], [2.5, 2.81], [2.89, 3.19], [3.26, 4.23]], "n_dan_is_quiet": [[0.0, 0.34], [0.42, 0.51], [0.6, 1.58]], "n_does_emma_have_brothers": [[0.0, 0.29], [0.38, 0.73], [0.81, 1.02], [1.08, 2.04]], "n_does_he_wear_glasses": [[0.0, 0.3], [0.34, 0.42], [0.49, 0.71], [0.78, 1.95]], "n_does_mia_have_a_dog": [[0.0, 0.3], [0.4, 0.71], [0.79, 0.99], [1.02, 1.04], [1.13, 2.0]], "n_emma_doesn_t_have_a_brother": [[0.0, 0.33], [0.41, 0.74], [0.84, 1.18], [1.22, 1.25], [1.32, 2.18]], "n_emma_has_long_hair": [[0.0, 0.36], [0.43, 0.66], [0.76, 1.04], [1.15, 1.9]], "n_emma_isn_t_noisy_she_is_quiet": [[0.0, 0.37], [0.45, 0.79], [0.87, 1.52], [1.83, 2.04], [2.12, 2.24], [2.33, 3.39]], "n_emma_is_very_clever": [[0.0, 0.41], [0.5, 0.69], [0.81, 1.21], [1.29, 2.18]], "n_everybody": [[0.0, 1.16]], "n_family": [[0.0, 1.07]], "n_football": [[0.0, 1.21]], "n_friendly": [[0.0, 1.16]], "n_funny": [[0.0, 0.97]], "n_glasses": [[0.0, 1.25]], "n_grandmother": [[0.0, 1.25]], "n_grandpa_joe_is_short": [[0.0, 0.53], [0.63, 0.94], [1.0, 1.11], [1.18, 2.0]], "n_he_has_a_beard": [[0.0, 0.2], [0.28, 0.5], [0.57, 0.6], [0.69, 1.49]], "n_he_has_a_big_family": [[0.0, 0.22], [0.3, 0.53], [0.6, 0.64], [0.71, 0.93], [1.02, 1.95]], "n_he_has_a_little_sister": [[0.0, 0.21], [0.29, 0.51], [0.58, 0.61], [0.69, 0.94], [1.01, 1.95]], "n_he_has_black_hair": [[0.0, 0.2], [0.28, 0.5], [0.59, 0.93], [1.01, 1.72]], "n_he_has_curly_brown_hair": [[0.0, 0.21], [0.29, 0.5], [0.59, 1.02], [1.09, 1.41], [1.49, 2.23]], "n_he_has_red_hair_and_blue_eyes": [[0.0, 0.21], [0.29, 0.55], [0.67, 0.94], [1.02, 1.36], [1.45, 1.62], [1.7, 2.0], [2.06, 2.97]], "n_he_isn_t_tall": [[0.0, 0.2], [0.3, 0.7], [0.76, 1.76]], "n_he_is_eleven_years_old": [[0.0, 0.21], [0.29, 0.42], [0.5, 0.89], [0.95, 1.21], [1.29, 2.04]], "n_he_is_funny": [[0.0, 0.2], [0.28, 0.42], [0.51, 1.39]], "n_he_is_kind": [[0.0, 0.21], [0.29, 0.43], [0.53, 1.53]], "n_he_is_kind_and_very_noisy": [[0.0, 0.2], [0.28, 0.4], [0.5, 0.91], [0.97, 1.08], [1.15, 1.43], [1.53, 2.55]], "n_he_is_lazy": [[0.0, 0.24], [0.33, 0.52], [0.65, 1.58]], "n_he_is_strong": [[0.0, 0.23], [0.34, 0.52], [0.59, 1.62]], "n_he_is_tall": [[0.0, 0.21], [0.3, 0.45], [0.55, 1.49]], "n_he_is_tall_and_he_wears_glasses": [[0.0, 0.21], [0.28, 0.42], [0.5, 0.99], [1.36, 1.59], [1.66, 1.72], [1.79, 2.07], [2.14, 3.25]], "n_he_is_thin": [[0.0, 0.21], [0.3, 0.45], [0.56, 1.49]], "n_he_is_very_funny": [[0.0, 0.22], [0.3, 0.44], [0.55, 0.93], [1.06, 1.9]], "n_he_is_very_lazy": [[0.0, 0.21], [0.29, 0.43], [0.52, 0.91], [1.01, 2.0]], "n_he_is_very_noisy": [[0.0, 0.2], [0.28, 0.43], [0.56, 0.97], [1.08, 1.86]], "n_he_is_very_tall": [[0.0, 0.21], [0.29, 0.42], [0.51, 0.87], [0.96, 1.81]], "n_homework": [[0.0, 1.16]], "n_how_many": [[0.0, 0.3], [0.38, 1.21]], "n_how_many_brothers_does_ben_have": [[0.0, 0.23], [0.29, 0.5], [0.58, 1.0], [1.06, 1.25], [1.32, 1.6], [1.71, 2.65]], "n_how_many_brothers_does_mia_have": [[0.0, 0.24], [0.3, 0.51], [0.58, 0.97], [1.01, 1.2], [1.28, 1.59], [1.7, 2.6]], "n_how_many_brothers_does_sam_have": [[0.0, 0.26], [0.31, 0.53], [0.61, 1.03], [1.09, 1.29], [1.35, 1.7], [1.79, 2.6]], "n_how_many_children_are_in_the_family": [[0.0, 0.23], [0.3, 0.52], [0.59, 1.1], [1.2, 1.41], [1.49, 1.61], [1.68, 1.75], [1.83, 2.74]], "n_how_many_sisters_does_dan_have": [[0.0, 0.22], [0.28, 0.49], [0.58, 1.08], [1.14, 1.33], [1.39, 1.71], [1.8, 2.55]], "n_how_old": [[0.0, 0.31], [0.44, 1.25]], "n_how_old_is_emma": [[0.0, 0.28], [0.38, 0.65], [0.72, 0.82], [0.95, 1.81]], "n_how_old_is_grandpa_joe": [[0.0, 0.28], [0.37, 0.63], [0.69, 0.78], [0.85, 1.31], [1.44, 2.04]], "n_how_old_is_leo": [[0.0, 0.28], [0.38, 0.65], [0.72, 0.82], [0.93, 1.62]], "n_how_old_is_mia": [[0.0, 0.26], [0.34, 0.56], [0.61, 0.71], [0.79, 1.58]], "n_is_emma_tall": [[0.0, 0.21], [0.31, 0.61], [0.71, 1.67]], "n_kind": [[0.0, 1.16]], "n_lazy": [[0.0, 1.11]], "n_leo_isn_t_a_good_player": [[0.0, 0.42], [0.55, 0.87], [0.94, 1.0], [1.08, 1.3], [1.36, 2.18]], "n_lily_and_noa_are_sisters": [[0.0, 0.48], [0.57, 0.73], [0.82, 1.18], [1.26, 1.45], [1.51, 2.51]], "n_lily_is_lazy_in_the_morning_but_noa_isn_t": [[0.0, 0.45], [0.53, 0.67], [0.78, 1.16], [1.22, 1.29], [1.32, 1.39], [1.46, 2.1], [2.33, 2.52], [2.59, 2.95], [3.04, 3.95]], "n_lily_is_ten_and_noa_is_twelve": [[0.0, 0.44], [0.52, 0.66], [0.74, 1.18], [1.29, 1.47], [1.57, 1.94], [2.03, 2.18], [2.26, 3.2]], "n_lily_is_very_noisy_and_funny": [[0.0, 0.48], [0.57, 0.72], [0.81, 1.14], [1.23, 1.73], [1.82, 2.0], [2.12, 3.02]], "n_little_sister": [[0.0, 0.45], [0.52, 1.53]], "n_long_hair": [[0.0, 0.44], [0.55, 1.39]], "n_mia_has_short_hair": [[0.0, 0.38], [0.48, 0.69], [0.78, 1.13], [1.18, 1.95]], "n_mia_isn_t_tall_she_is_small": [[0.0, 0.4], [0.48, 0.79], [0.85, 1.5], [1.7, 1.88], [1.96, 2.08], [2.15, 3.16]], "n_mia_is_sam_s_sister": [[0.0, 0.43], [0.52, 0.69], [0.77, 1.28], [1.31, 2.23]], "n_mia_is_seven_years_old": [[0.0, 0.42], [0.51, 0.66], [0.73, 1.07], [1.13, 1.37], [1.45, 2.23]], "n_my_dad_has_a_beard": [[0.0, 0.23], [0.33, 0.63], [0.7, 0.88], [0.95, 1.01], [1.1, 1.95]], "n_noa_isn_t_noisy_she_is_quiet_and_clever": [[0.0, 0.4], [0.48, 0.77], [0.84, 1.51], [1.88, 2.08], [2.16, 2.29], [2.38, 2.94], [3.02, 3.15], [3.24, 4.09]], "n_noa_is_lazy_in_the_morning": [[0.0, 0.46], [0.56, 0.71], [0.81, 1.22], [1.29, 1.35], [1.41, 1.47], [1.53, 2.37]], "n_noisy": [[0.0, 0.97]], "n_parents": [[0.0, 1.16]], "n_quiet": [[0.0, 1.07]], "n_red": [[0.0, 0.88]], "n_sam_doesn_t_wear_glasses": [[0.0, 0.38], [0.45, 0.77], [0.8, 1.0], [1.07, 2.18]], "n_sam_has_a_big_family": [[0.0, 0.38], [0.46, 0.63], [0.7, 0.73], [0.8, 1.02], [1.1, 2.0]], "n_sam_has_black_hair": [[0.0, 0.46], [0.55, 0.77], [0.86, 1.23], [1.31, 2.04]], "n_sam_has_red_hair": [[0.0, 0.41], [0.49, 0.74], [0.85, 1.11], [1.2, 1.95]], "n_sam_has_three_big_brothers": [[0.0, 0.43], [0.52, 0.77], [0.85, 1.16], [1.23, 1.45], [1.52, 2.46]], "n_sam_has_two_brothers": [[0.0, 0.4], [0.49, 0.73], [0.81, 1.08], [1.18, 2.18]], "n_sam_is_strong_and_friendly": [[0.0, 0.38], [0.46, 0.53], [0.59, 1.01], [1.07, 1.15], [1.24, 2.18]], "n_she_doesn_t_have_long_hair": [[0.0, 0.21], [0.28, 0.61], [0.69, 0.89], [0.96, 1.25], [1.35, 2.14]], "n_she_has_blue_eyes": [[0.0, 0.22], [0.3, 0.53], [0.63, 0.96], [1.03, 2.0]], "n_she_has_curly_hair": [[0.0, 0.23], [0.33, 0.56], [0.66, 1.14], [1.24, 2.04]], "n_she_has_long_brown_hair": [[0.0, 0.22], [0.3, 0.52], [0.63, 0.93], [1.0, 1.35], [1.43, 2.18]], "n_she_has_long_hair": [[0.0, 0.22], [0.3, 0.51], [0.6, 0.87], [0.97, 1.76]], "n_she_has_short_hair_and_she_is_friendly": [[0.0, 0.22], [0.31, 0.59], [0.69, 1.07], [1.15, 1.53], [1.66, 1.86], [1.94, 2.09], [2.18, 2.32], [2.42, 3.39]], "n_she_is_clever": [[0.0, 0.26], [0.34, 0.48], [0.57, 1.49]], "n_she_is_friendly": [[0.0, 0.23], [0.33, 0.5], [0.59, 1.62]], "n_she_is_quiet": [[0.0, 0.23], [0.31, 0.45], [0.55, 1.49]], "n_she_is_quiet_she_loves_books": [[0.0, 0.21], [0.28, 0.41], [0.5, 1.18], [1.5, 1.72], [1.85, 2.31], [2.42, 3.3]], "n_she_is_seven_she_has_red_hair": [[0.0, 0.23], [0.31, 0.45], [0.55, 1.14], [1.64, 1.86], [1.95, 2.21], [2.33, 2.61], [2.71, 3.48]], "n_she_is_twelve": [[0.0, 0.26], [0.34, 0.49], [0.57, 1.58]], "n_she_is_very_busy": [[0.0, 0.27], [0.36, 0.5], [0.63, 1.01], [1.14, 2.09]], "n_she_loves_books_and_computers": [[0.0, 0.53], [0.66, 1.06], [1.15, 1.51], [1.57, 1.66], [1.74, 2.93]], "n_she_sings_and_dances_all_day": [[0.0, 0.23], [0.34, 0.77], [0.82, 0.95], [1.04, 1.58], [1.64, 1.81], [1.88, 2.6]], "n_she_wears_glasses": [[0.0, 0.21], [0.28, 0.58], [0.65, 1.76]], "n_she_wears_red_glasses": [[0.0, 0.27], [0.35, 0.69], [0.78, 1.03], [1.1, 2.18]], "n_short": [[0.0, 0.93]], "n_short_hair": [[0.0, 0.4], [0.46, 1.25]], "n_sometimes": [[0.0, 1.35]], "n_strong": [[0.0, 1.21]], "n_tall": [[0.0, 1.02]], "n_teacher": [[0.0, 1.07]], "n_they_are_best_friends": [[0.0, 0.27], [0.33, 0.48], [0.56, 0.88], [0.96, 1.95]], "n_they_are_very_different_but_they_are_good_friends": [[0.0, 0.23], [0.27, 0.42], [0.5, 0.84], [0.94, 1.53], [1.9, 2.09], [2.12, 2.26], [2.3, 2.45], [2.53, 2.8], [2.89, 3.95]], "n_the_baby_is_small": [[0.0, 0.2], [0.29, 0.66], [0.74, 0.87], [0.94, 1.95]], "n_thin": [[0.0, 0.97]], "n_this_is_dan": [[0.0, 0.34], [0.44, 0.59], [0.72, 1.62]], "n_together": [[0.0, 1.11]], "n_twelve": [[0.0, 1.11]], "n_usually": [[0.0, 1.02]], "n_weekend": [[0.0, 1.16]], "n_what": [[0.0, 0.93]], "n_what_color": [[0.0, 0.35], [0.44, 1.39]], "n_what_color_are_emma_s_eyes": [[0.0, 0.3], [0.38, 0.78], [0.87, 1.06], [1.15, 1.58], [1.67, 2.65]], "n_what_color_are_his_eyes": [[0.0, 0.28], [0.35, 0.7], [0.77, 0.92], [0.95, 1.1], [1.18, 2.09]], "n_what_color_are_mia_s_eyes": [[0.0, 0.28], [0.35, 0.72], [0.81, 0.97], [1.01, 1.36], [1.45, 2.32]], "n_what_color_is_ben_s_hair": [[0.0, 0.3], [0.38, 0.79], [0.88, 1.07], [1.16, 1.54], [1.6, 2.37]], "n_what_color_is_his_beard": [[0.0, 0.27], [0.34, 0.64], [0.7, 0.77], [0.84, 0.96], [1.04, 1.86]], "n_what_does_ben_do_after_school": [[0.0, 0.26], [0.33, 0.53], [0.61, 0.87], [0.95, 1.09], [1.17, 1.47], [1.54, 2.37]], "n_what_does_ben_love": [[0.0, 0.23], [0.3, 0.51], [0.59, 0.84], [0.94, 1.76]], "n_what_does_emma_love": [[0.0, 0.26], [0.31, 0.5], [0.6, 0.96], [1.07, 1.95]], "n_what_does_mia_s_mom_do": [[0.0, 0.24], [0.3, 0.49], [0.57, 0.89], [0.97, 1.28], [1.38, 2.04]], "n_what_does_noa_love": [[0.0, 0.28], [0.35, 0.59], [0.67, 1.06], [1.18, 2.04]], "n_what_do_you_know_about_ben_s_family": [[0.0, 0.24], [0.28, 0.35], [0.38, 0.46], [0.5, 0.63], [0.71, 0.99], [1.04, 1.39], [1.46, 2.37]], "n_what_is_leo_like_now": [[0.0, 0.27], [0.33, 0.42], [0.51, 0.77], [0.86, 1.08], [1.15, 1.86]], "n_what_is_the_cat_s_name": [[0.0, 0.24], [0.3, 0.4], [0.45, 0.53], [0.59, 1.01], [1.09, 1.81]], "n_when_does_emma_read": [[0.0, 0.24], [0.3, 0.51], [0.61, 0.97], [1.08, 1.95]], "n_where": [[0.0, 0.93]], "n_where_is_ben": [[0.0, 0.33], [0.38, 0.48], [0.57, 1.44]], "n_where_is_leo_from": [[0.0, 0.36], [0.42, 0.51], [0.6, 0.95], [1.06, 1.86]], "n_who": [[0.0, 0.88]], "n_who_has_red_hair": [[0.0, 0.28], [0.38, 0.65], [0.78, 1.04], [1.13, 1.9]], "n_who_is_emma_s_best_friend": [[0.0, 0.27], [0.36, 0.49], [0.59, 0.96], [1.02, 1.3], [1.37, 2.18]], "n_who_is_noisy": [[0.0, 0.29], [0.38, 0.52], [0.63, 1.62]], "n_who_is_strong": [[0.0, 0.29], [0.42, 0.58], [0.66, 1.72]], "n_who_is_twelve": [[0.0, 0.26], [0.36, 0.49], [0.56, 1.53]], "n_who_is_very_clever": [[0.0, 0.28], [0.41, 0.53], [0.61, 0.89], [0.99, 1.86]], "n_who_is_very_funny": [[0.0, 0.26], [0.35, 0.45], [0.53, 0.81], [0.92, 1.76]], "n_who_plays_football_with_leo": [[0.0, 0.26], [0.33, 0.64], [0.67, 1.08], [1.11, 1.24], [1.31, 2.14]], "n_who_would_you_like_to_meet_ben_or_emma_why": [[0.0, 0.22], [0.26, 0.41], [0.44, 0.51], [0.58, 0.77], [0.8, 0.87], [0.97, 1.39], [1.59, 1.85], [1.92, 1.99], [2.09, 2.57], [2.94, 3.99]], "n_why": [[0.0, 0.88]], "n_why_is_ben_happy": [[0.0, 0.42], [0.55, 0.74], [0.84, 1.16], [1.29, 2.23]], "n_why_is_leo_quiet": [[0.0, 0.35], [0.41, 0.52], [0.61, 0.91], [1.01, 1.9]], "n_would_you_like_to_be_leo_s_friend_why": [[0.0, 0.22], [0.26, 0.35], [0.43, 0.64], [0.67, 0.74], [0.82, 0.94], [1.01, 1.46], [1.52, 2.09], [2.37, 3.34]]}, "base": "https://raw.githubusercontent.com/mendigr770/course-images/8d60743/speedread-extras/read-understand/audio/", "img": "https://raw.githubusercontent.com/mendigr770/course-images/8d60743/speedread-extras/read-understand/img/", "sheets": "https://raw.githubusercontent.com/mendigr770/course-images/8d60743/speedread-extras/read-understand/sheets/"};
+store.k = 'srru1_';
+/* ---------- התקדמות באתר הקורסים (HTML_LESSON_PROGRESS) ----------
+   באתר: hello-init מביא את ההתקדמות של הילד הזה, וכל שינוי נשלח ב-hello-state. אז localStorage לא בשימוש להתקדמות.
+   מחוץ לאתר (או כשהשרת לא זמין): localStorage כמו קודם. השם והמשפטים "על עצמי" נשארים במכשיר בלבד (מידע אישי). */
+let SITE = null;
+const lsGet = store.get.bind(store), lsSet = store.set.bind(store);
+const synced = n => ['p', 'tests', 'errs', 'days'].includes(n) || /^pic\d+$/.test(n);
+const copy = v => v == null ? v : JSON.parse(JSON.stringify(v));
+store.get = (n, d) => SITE && synced(n) ? (n in SITE ? copy(SITE[n]) : d) : lsGet(n, d);
+store.set = (n, v) => { if (SITE && synced(n)) { SITE[n] = copy(v); sendState(); } else lsSet(n, v); };
+/* כל התחנות של כל הפרקים הפתוחים, לפי הסדר. פרקים חדשים מתווספים בסוף */
+const allSt = () => Object.keys(D.content).map(Number).sort((a, b) => a - b).flatMap(n => D.content[n].stations.map(s => [n, s.id]));
+const doneArr = p => allSt().map(([n, id]) => p[n] && p[n][id] ? true : null);
+function sendState() {
+  const list = allSt(), state = Object.assign({}, SITE, { done: doneArr(SITE.p || {}), total: list.length, migrated: 1 });
+  if (JSON.stringify(state).length > 15000) { delete state.errs; Object.keys(state).forEach(k => /^pic/.test(k) && delete state[k]); }
+  try { parent.postMessage({ type: 'hello-state', state }, '*'); } catch (e) {}
+}
+/* הפעם הראשונה בשרת: מאחדים עם מה שהמכשיר שמר קודם, כדי שלא יאבד כלום */
+function joinLocal(srv) {
+  const o = {}, keys = new Set(['p', 'tests', 'errs', 'days']);
+  try { Object.keys(localStorage).forEach(k => k.startsWith(store.k) && synced(k.slice(store.k.length)) && keys.add(k.slice(store.k.length))); } catch (e) {}
+  keys.forEach(n => { const l = lsGet(n, null), s = srv[n]; if (s != null || l != null) o[n] = s != null ? s : l; });
+  const lp = lsGet('p', {}), sp = srv.p || {}; o.p = copy(sp);
+  Object.keys(lp).forEach(ch => { o.p[ch] = o.p[ch] || {}; Object.keys(lp[ch]).forEach(id => { o.p[ch][id] = Math.max(o.p[ch][id] || 0, lp[ch][id]); }); });
+  o.days = [...new Set([...(srv.days || []), ...lsGet('days', [])])];
+  const lt = lsGet('tests', {}), tt = o.tests = copy(srv.tests || {});
+  Object.keys(lt).forEach(n => { if (!tt[n] || tt[n].sc / tt[n].n < lt[n].sc / lt[n].n) tt[n] = lt[n]; });
+  return o;
+}
+addEventListener('message', e => {
+  const d = e.data;
+  if (e.source !== parent || !d || d.type !== 'hello-init' || !('state' in d)) return;
+  const st = d.state || {}, was = JSON.stringify(doneArr(store.get('p', {})));
+  if (st.migrated) { SITE = {}; Object.keys(st).forEach(k => synced(k) && (SITE[k] = st[k])); }
+  else { SITE = joinLocal(st); if (Object.keys(SITE.p).length || SITE.days.length) sendState(); }
+  if (JSON.stringify(doneArr(store.get('p', {}))) === was) return;
+  const on = ($('.screen.on') || {}).id;
+  if (on === 'sHome') renderHome(); else if (on === 'sMap') openMap(CHN); else if (on === 'sRep') openReport();
+});
+/* כל התחנות בכל הפרקים הושלמו: מסמנים באתר שהשיעור הושלם */
+function checkComplete() {
+  if (window.parent === window || !doneArr(store.get('p', {})).every(Boolean)) return;
+  try { parent.postMessage({ type: 'hello-lesson-complete' }, '*'); } catch (e) {}
+}
+const slug = t => t.toLowerCase().replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '');
+const key = o => o.v + '_' + slug(o.t);
+const A = o => D.base + key(o) + '.mp3', IMG = k => D.img + k + '.webp';
+const VOICE_IMG = { b: 'sam', g: 'emma', n: 'emma' };
+$('#topBtns').innerHTML = TOPBTNS.replace('כל השלבים', 'כל הפרקים');
+$('#homeBtn').onclick = () => { newRun(); show('sHome'); renderHome(); };
+$('#backMap').onclick = () => openMap(CHN);
+$('#repBack').onclick = () => { show('sHome'); renderHome(); };
+function show(id) { $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); $('main').scrollTop = 0; }
+
+/* ---------- עזרים ---------- */
+const kw = t => t.split(/\s+/).map(w => `<span class="kw">${esc(w)}</span>`).join(' ');
+let kTimers = [], RUN_ID = 0;
+/* כל כניסה למסך מקבלת מזהה חדש. השמעה או המתנה שהתחילו במסך קודם לא ממשיכות (נשארות תלויות) */
+const guard = p => { const id = RUN_ID; return p.then(v => id === RUN_ID ? v : new Promise(() => {})); };
+const wait = ms => guard(sleep(ms));
+const later = (fn, ms) => { const id = RUN_ID; setTimeout(() => id === RUN_ID && fn(), ms); };
+function newRun() { RUN_ID++; stopAll(); }
+function stopAll() { AU.stop(); kTimers.forEach(clearTimeout); kTimers = []; $$('.kw.hl').forEach(s => s.classList.remove('hl')); stopRec(); }
+/* משמיעים משפט, ומדגישים כל מילה בזמן שהיא נאמרת (זמני המילים מההקלטה) */
+function say(o, el, btn) {
+  kTimers.forEach(clearTimeout); kTimers = [];
+  const ts = D.times[key(o)] || [], sp = el ? $$('.kw', el) : [];
+  const p = AU.play(A(o), btn);
+  if (sp.length) ts.forEach((t, i) => kTimers.push(setTimeout(() => { sp.forEach(s => s.classList.remove('hl')); sp[i] && sp[i].classList.add('hl'); }, t[0] * 1000 + 40)));
+  return guard(p.then(() => { sp.forEach(s => s.classList.remove('hl')); }));
+}
+function sfx(ok) {
+  try {
+    const c = AU.unlock(); if (!c) return; const t = c.currentTime;
+    const notes = ok ? [660, 880] : [220, 180];
+    notes.forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(); o.type = ok ? 'sine' : 'square'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + i * .09); g.gain.linearRampToValueAtTime(ok ? .18 : .06, t + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.001, t + i * .09 + .22);
+      o.connect(g); g.connect(c.destination); o.start(t + i * .09); o.stop(t + i * .09 + .25); });
+  } catch (e) {}
+}
+function confetti(n) {
+  const box = $('#confetti'), cols = ['#2a6f97', '#e8b931', '#2fa36b', '#e0567f', '#7d72ad'];
+  for (let i = 0; i < n; i++) { const c = document.createElement('i'); c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
+    c.style.animationDelay = Math.random() * .5 + 's'; box.appendChild(c); setTimeout(() => c.remove(), 3200); }
+}
+const spkBtn = (id, cls = '') => `<button class="spk ${cls}" id="${id}">${ICON.spk}</button>`;
+/* הכתיבה של הילד: אותיות קטנות, בלי פיסוק, I'm > I am */
+const norm = s => s.toLowerCase().replace(/[’‘`]/g, "'").replace(/\bi'm\b/g, 'i am').replace(/\b(he|she|it|that)'s\b/g, '$1 is')
+  .replace(/\b(you|we|they)'re\b/g, '$1 are').replace(/\bcan't\b/g, 'cannot').replace(/n't\b/g, ' not').replace(/[^a-z0-9' ]/g, ' ').replace(/\s+/g, ' ').trim();
+const full = re => new RegExp('^(' + re + ')$');
+function errMsg(n) { for (const [re, m] of (CC.errs || [])) if (new RegExp(re).test(n)) return m; return ''; }
+function styleTip(raw) {
+  const t = raw.trim(), tips = [];
+  if (!/^[A-Z]/.test(t)) tips.push('מתחילים באות גדולה');
+  if (/(^|\s)i(\s|'|$)/.test(t)) tips.push('I תמיד גדולה');
+  if (!/[.!?]$/.test(t)) tips.push('בסוף שמים נקודה');
+  return tips.length ? 'טיפ: ' + tips.join(', ') + '.' : '';
+}
+const fixUp = raw => { let t = raw.trim().replace(/\s+/g, ' ').replace(/(^|\s)i(?=\s|'|$)/g, '$1I'); t = t[0].toUpperCase() + t.slice(1); return /[.!?]$/.test(t) ? t : t + '.'; };
+
+/* ---------- מעקב: ימי לימוד, רצף, שגיאות, מבחנים ---------- */
+const dstr = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+const today = () => dstr(new Date());
+function logDay() { const ds = store.get('days', []); if (!ds.includes(today())) { ds.push(today()); store.set('days', ds); } }
+function streak() {
+  const ds = new Set(store.get('days', [])), d = new Date(); let n = 0;
+  if (!ds.has(dstr(d))) d.setDate(d.getDate() - 1); // הרצף נשמר עד סוף היום
+  while (ds.has(dstr(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function noteErr(m) { if (!m) return; const e = store.get('errs', {}); e[CHN] = e[CHN] || {}; e[CHN][m] = (e[CHN][m] || 0) + 1; store.set('errs', e); }
+const totalStars = () => Object.values(prog()).reduce((a, ch) => a + Object.values(ch).reduce((x, y) => x + y, 0), 0);
+const certs = () => store.get('tests', {});
+/* תחנה נפתחת רק אחרי שכל התחנות שלפניה עברו (וכך גם המבחן) */
+const isOpen = (i, p) => CC.stations.slice(0, i).every(s => p[s.id]);
+const dayOf = i => (CC.days || [CC.stations.map((_, j) => j)]).findIndex(d => d.includes(i));
+function dayDoneMsg() {
+  const days = CC.days; if (!days) return '';
+  const di = dayOf(STI), d = days[di], p = prog()[CHN] || {};
+  if (d[d.length - 1] !== STI || !d.every(i => p[CC.stations[i].id])) return '';
+  const s = streak();
+  return `<div class="daydone">🎉 סיימתם את יום ${di + 1}!${s > 1 ? ` ${s} ימים ברצף 🔥` : ''}${di < days.length - 1 ? ` מחר: יום ${di + 2}` : ''}</div>`;
+}
+
+/* ---------- התקדמות ---------- */
+const prog = () => store.get('p', {});
+function setStars(ch, id, s) { const p = prog(); p[ch] = p[ch] || {}; p[ch][id] = Math.max(p[ch][id] || 0, s); store.set('p', p); checkComplete(); }
+let CHN = 1, CC = null, ST = null, STI = 0;
+
+function renderHome() {
+  const p = prog();
+  $('#units').innerHTML = D.units.map(u => `<div class="unit"><b>יחידה ${u.n}</b>${esc(u.he)}</div><div class="chs">${u.chs.map(n => {
+    const c = D.chapters[n - 1], open = !!D.content[n], st = open ? D.content[n].stations : [], dn = Object.keys(p[n] || {}).length;
+    return `<button class="card ch${open ? '' : ' lock'}" data-n="${n}"><span class="num">פרק ${n}</span><div class="t">${esc(c.title)}</div><div class="he">${esc(c.he)}</div><div class="g">${esc(c.goal)}</div>${open && dn ? `<div class="st">${dn}/${st.length} תחנות ✓</div>` : ''}</button>`;
+  }).join('')}</div>`).join('');
+  $$('.ch').forEach(b => b.onclick = () => { const n = +b.dataset.n; if (D.content[n]) openMap(n); else toast('הפרק הזה ייפתח בקרוב'); });
+  const nc = Object.keys(certs()).length, sk = streak();
+  $('#stats').innerHTML = `<div class="stat">⭐ <b>${totalStars()}</b> כוכבים</div><div class="stat">🔥 <b>${sk}</b> ${sk === 1 ? 'יום' : 'ימים'} ברצף</div>
+    <div class="stat">🏅 <b>${nc}</b> תעודות</div><div class="stat link" id="toRep">📊 דוח להורה</div>`;
+  $('#toRep').onclick = openReport;
+}
+
+/* אייקוני קו לתחנות */
+const STI_SVG = {
+  learn: '<path d="M9 18h6M10 22h4"/><path d="M15.1 14c.2-1 .7-1.7 1.5-2.5A6 6 0 1 0 6 8c0 1.3.5 2.4 1.5 3.5.7.8 1.2 1.5 1.4 2.5"/>',
+  sort: '<rect x="3" y="11" width="7" height="9" rx="1.5"/><rect x="14" y="11" width="7" height="9" rx="1.5"/><path d="M12 3v4M9.5 5.5 12 8l2.5-2.5"/>',
+  listen: '<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2.5" y="14" width="4.5" height="7" rx="1.5"/><rect x="17" y="14" width="4.5" height="7" rx="1.5"/>',
+  choose: '<path d="M4 7h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4h-4a2 2 0 1 0-4 0H4v-4a2 2 0 1 0 0-4z"/>',
+  match: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  build: '<rect x="3" y="14" width="8" height="6" rx="1"/><rect x="13" y="14" width="8" height="6" rx="1"/><rect x="8" y="6" width="8" height="6" rx="1"/>',
+  comic: '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/>',
+  shadow: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/>',
+  read: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+  picture: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  write: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  words: '<path d="M4 7V5h11v2M9.5 5v14M7 19h5"/><path d="M14 13h7M17.5 13v6M16 19h3"/>',
+  test: '<circle cx="12" cy="8" r="6"/><path d="M8.2 13 7 22l5-3 5 3-1.2-9"/>',
+  syll: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
+  qwords: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M9.2 9a2 2 0 1 1 2.8 1.8c-.6.3-1 .8-1 1.4M11 14.5h.01"/>',
+  find: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  solo: '<path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/>',
+  school: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+};
+const stIcon = s => (STI_SVG[s.id] || STI_SVG[s.type]) ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${STI_SVG[s.id] || STI_SVG[s.type]}</svg>` : s.icon;
+function openMap(n) {
+  newRun(); CHN = n; CC = D.content[n]; const c = D.chapters[n - 1], p = prog()[n] || {};
+  $('#mapTtl').innerHTML = `פרק ${n}: ${esc(c.he)} <span class="en">${esc(c.title)}</span>`;
+  const next = CC.stations.findIndex(s => !p[s.id]);
+  const node = i => { const s = CC.stations[i], open = isOpen(i, p);
+    return `<button class="card node${p[s.id] ? ' done' : ''}${i === next ? ' next' : ''}${open ? '' : ' lock'}" data-i="${i}"><span class="no">${i + 1}</span>
+    <span class="ic">${stIcon(s)}</span><span class="nm">${esc(s.t)}</span><span class="sr">${p[s.id] ? '★'.repeat(p[s.id]) + '☆'.repeat(3 - p[s.id]) : ''}</span></button>`; };
+  const days = CC.days || [CC.stations.map((_, i) => i)];
+  $('#path').className = 'days';
+  $('#path').innerHTML = days.map((d, di) => { const dn = d.every(i => p[CC.stations[i].id]);
+    return `<div class="dayb"><div class="day${dn ? ' done' : ''}"><b>יום ${di + 1}</b>${dn ? '✓ הושלם' : ''}<span class="dm">${d.length} תחנות, בערך ${d.length * 3} דקות</span></div><div class="path">${d.map(node).join('')}</div></div>`; }).join('');
+  $$('.node').forEach(b => b.onclick = () => { const i = +b.dataset.i;
+    if (!isOpen(i, p)) return toast(CC.stations[i].type === 'test' ? 'המבחן נפתח אחרי שעוברים את כל התחנות' : `קודם מסיימים את תחנה ${next + 1}`);
+    openSt(i); });
+  const tests = certs();
+  $('#mapTools').innerHTML = (allWords().length ? `<button class="btn ghost" id="dic">📖 המילים שלי</button>` : '') + (CC.worksheet ? `<a class="btn ghost" href="${D.img}../${encodeURI(CC.worksheet)}" target="_blank" rel="noopener">🖨 דף עבודה</a>` : '')
+    + (tests[n] ? `<button class="btn ghost" id="crt">🏅 התעודה שלי</button>` : '');
+  if (tests[n]) $('#crt').onclick = () => printCert(n);
+  if ($('#dic')) $('#dic').onclick = openDict;
+
+  show('sMap');
+}
+function openSt(i) {
+  newRun(); STI = i; ST = CC.stations[i];
+  $('#stNm').innerHTML = stIcon(ST) + ' ' + esc(ST.t); setBar(0, 1);
+  show('sSt');
+  preloadSt(ST);
+  RUN[ST.type](ST);
+}
+function setBar(i, n) { $('#stBar').style.width = (i / n * 100) + '%'; $('#stCnt').textContent = n > 1 ? `${Math.min(i + 1, n)}/${n}` : ''; }
+function preloadSt(st) { const u = []; (function w(o) { if (o && typeof o === 'object') { if (o.v && o.t && Object.keys(o).length === 2) u.push(A(o)); else Object.values(o).forEach(w); } })(st); AU.preload(u.slice(0, 40)); }
+const stage = h => { $('#stage').innerHTML = h; };
+function doneScreen(sc, n, title, extra = '') {
+  const pct = n ? sc / n : 1, st = pct >= .9 ? 3 : pct >= .65 ? 2 : pct >= .5 ? 1 : 0;
+  const last = STI === CC.stations.length - 1;
+  if (!st) { // פחות מחצי: לא עוברים הלאה, מנסים שוב
+    stage(`<div class="card done-box box"><div class="big">${sc}/${n}</div><h2 style="font-family:var(--hd);margin:0">כמעט! עוד סיבוב אחד וזה שלכם</h2>
+      <p class="sub">כדי לפתוח את התחנה הבאה צריך לפחות חצי נכון.</p><div class="nav"><button class="btn" id="ag">מנסים שוב</button><button class="btn ghost" id="mp">למפה</button></div></div>`);
+    $('#ag').onclick = () => openSt(STI); $('#mp').onclick = () => openMap(CHN); return;
+  }
+  setStars(CHN, ST.id, st); logDay(); sfx(true); confetti(st * 14);
+  stage(`<div class="card done-box box"><div class="big">${n ? sc + '/' + n : '✓'}</div><div class="stars" style="color:var(--gold)">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+    <h2 style="font-family:var(--hd);margin:0">${title}</h2>${extra}${dayDoneMsg()}<div class="nav"><button class="btn ghost" id="ag">עוד פעם</button><button class="btn" id="nx">${last ? 'למפת הפרק' : 'לתחנה הבאה'}</button></div></div>`);
+  $('#ag').onclick = () => openSt(STI); $('#nx').onclick = () => last ? openMap(CHN) : openSt(STI + 1);
+}
+/* מריץ סדרת שאלות: כל שאלה מקבלת cb(הצליח בניסיון ראשון) */
+function series(items, fn, onEnd) {
+  let i = 0, sc = 0;
+  const step = () => { if (i >= items.length) return onEnd(sc, items.length); setBar(i, items.length); fn(items[i], ok => { if (ok) sc++; i++; later(step, 250); }); };
+  step();
+}
+
+/* ---------- סוגי שאלות (משמשים גם בתחנות וגם במבחן) ---------- */
+function qPick(it, cb, q) {
+  // שומעים משפט ובוחרים תמונה
+  const opts = shuffle(it.opts.map((o, j) => ({ o, ok: j === 0 })));
+  let first = true, lock = false;
+  const who = it.who ? `<img src="${IMG(it.who)}" alt="">` : '';
+  stage(`<div class="card box"><div class="q">${q || (it.who ? (it.say.v === 'g' ? 'מה היא אומרת?' : 'מה הוא אומר?') + ' לוחצים על התמונה המתאימה' : 'על מה מדברים? לוחצים על התמונה')}</div>
+    <div class="who">${who}${spkBtn('pl')}</div><div class="sent" id="tx" style="min-height:1.4em;visibility:hidden">${kw(it.say.t)}</div>
+    <div class="pics n${opts.length}">${opts.map((x, j) => `<button class="pc" data-j="${j}"><img src="${IMG(x.o)}" alt=""></button>`).join('')}</div></div>`);
+  const pl = () => say(it.say, $('#tx'), $('#pl'));
+  $('#pl').onclick = pl; later(pl, 300);
+  $$('.pc').forEach(b => b.onclick = async () => {
+    if (lock) return; const x = opts[+b.dataset.j];
+    if (x.ok) { lock = true; b.classList.add('ok'); $$('.pc').forEach(o => o !== b && o.classList.add('dim')); sfx(true); $('#tx').style.visibility = 'visible'; await say(it.say, $('#tx')); await wait(300); cb(first); }
+    else { b.classList.add('no'); first = false; sfx(false); setTimeout(() => b.classList.remove('no'), 400); pl(); }
+  });
+}
+function qChoose(it, cb) {
+  let first = true, lock = false;
+  const parts = it.s.split('___');
+  stage(`<div class="card box"><div class="q">איזו מילה חסרה?</div>${it.img ? `<img class="pic" src="${IMG(it.img)}" alt="">` : ''}
+    <div class="sent" id="tx">${kw(parts[0].trim() ? parts[0] : '').replace(/^$/, '')}<span class="gap" id="gp">&nbsp;</span>${parts[1]}</div><div class="wrong-tip" id="wt"></div>
+    <div class="opts" style="grid-template-columns:repeat(${it.opts.length},1fr);width:100%;max-width:520px;margin:0">${it.opts.map(o => `<button class="opt" data-v="${o}">${o}</button>`).join('')}</div></div>`);
+  $$('.opt').forEach(b => b.onclick = async () => {
+    if (lock) return;
+    if (b.dataset.v === it.a) { lock = true; b.classList.add('ok'); sfx(true); $('#tx').innerHTML = kw(it.say.t); await say(it.say, $('#tx')); await wait(300); cb(first); }
+    else { b.classList.add('no'); first = false; sfx(false); const m = errMsg(norm(it.s.replace('___', b.dataset.v))); noteErr(m || it.tip || 'מתי is ומתי has'); $('#wt').textContent = m || it.tip || 'לא זה. נסו שוב.'; }
+  });
+}
+function qBuild(it, cb) {
+  const [o, he, img] = it, words = o.t.split(' ');
+  let picked = [], first = true;
+  let bank = shuffle(words.map((w, j) => ({ w, j }))); if (bank.every((b, k) => b.j === k)) bank.reverse();
+  const draw = () => {
+    stage(`<div class="card box"><div class="q">מסדרים את המילים למשפט</div>${img ? `<img class="pic" style="height:clamp(80px,16vh,130px)" src="${IMG(img)}" alt="">` : ''}
+      <div class="heh">${esc(he)}</div><div class="ans" id="ans">${picked.map((p, k) => `<button class="wt in" data-k="${k}">${esc(p.w)}</button>`).join('')}</div>
+      <div class="bank">${bank.map((b, k) => `<button class="wt${picked.includes(b) ? ' gone' : ''}" data-k="${k}">${esc(b.w)}</button>`).join('')}</div>
+      <button class="link" id="hn">💡 רמז: המילה הבאה</button></div>`);
+    $$('#ans .wt').forEach(b => b.onclick = () => { picked.splice(+b.dataset.k, 1); draw(); });
+    $$('.bank .wt').forEach(b => b.onclick = () => pick(bank[+b.dataset.k]));
+    $('#hn').onclick = () => { first = false; let k = 0; while (k < picked.length && picked[k].w === words[k]) k++; picked = picked.slice(0, k); const nx = bank.find(b => !picked.includes(b) && b.w === words[k]); if (nx) pick(nx); };
+  };
+  const pick = async b => {
+    picked.push(b); draw();
+    if (picked.length === words.length) {
+      const ok = picked.map(p => p.w).join(' ') === o.t, a = $('#ans'); a.classList.add(ok ? 'ok' : 'no'); sfx(ok);
+      if (ok) { a.innerHTML = `<div class="sent" style="font-size:clamp(24px,4.6vw,34px)">${kw(o.t)}</div>`; await say(o, a); await wait(300); cb(first); }
+      else { first = false; await wait(800); let k = 0; while (k < picked.length && picked[k].w === words[k]) k++; picked = picked.slice(0, k); draw(); }
+    }
+  };
+  draw();
+}
+
+function qWrite(it, cb) {
+  let first = true;
+  stage(`<div class="card box"><div class="q">${esc(it.q)}</div>${it.img ? `<img class="pic" src="${IMG(it.img)}" alt="">` : ''}
+    ${it.fr ? `<div class="wframe">${esc(it.fr).replace(/___/g, '<u>&nbsp;</u>')}</div>` : ''}
+    <div class="inrow"><input class="inp" id="in" placeholder="Write a sentence..." autocomplete="off" autocapitalize="sentences" spellcheck="false"><button class="btn sm" id="ck">בדיקה</button></div>
+    <div id="fb" class="wrong-tip"></div></div>`);
+  const inp = $('#in'); inp.focus({ preventScroll: true });
+  const check = async () => {
+    const raw = inp.value; if (!raw.trim()) return; const n = norm(raw);
+    if (full(it.re).test(n) && !errMsg(n)) { sfx(true); $('#fb').className = 'ok-tip'; $('#fb').textContent = '✓ ' + fixUp(raw); await wait(900); return cb(first); }
+    sfx(false); noteErr(errMsg(n)); inp.classList.add('no'); setTimeout(() => inp.classList.remove('no'), 400);
+    if (!first) { $('#fb').innerHTML = `אפשר לכתוב למשל: <span class="en">${esc(it.ex)}</span>`; await wait(1800); return cb(false); }
+    first = false; $('#fb').textContent = errMsg(n) || 'עוד לא. תסתכלו על התמונה ונסו עוד פעם.';
+  };
+  inp.onkeydown = e => { if (e.key === 'Enter') check(); }; $('#ck').onclick = check;
+}
+
+/* ---------- מילים ארוכות: שומעים מילה ובוחרים איך היא כתובה, בין מילים שנראות דומות ---------- */
+function qSyll(it, cb) {
+  const opts = shuffle([it.say.t, ...it.like]); let first = true, lock = false;
+  stage(`<div class="card box"><div class="q">איזו מילה שמעתם? קוראים כל מילה עד הסוף</div>${spkBtn('pl')}
+    <div class="wopts col">${opts.map(o => `<button class="opt en" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="wrong-tip" id="wt"></div></div>`);
+  const pl = () => say(it.say, null, $('#pl')); $('#pl').onclick = pl; later(pl, 300);
+  $$('.opt').forEach(b => b.onclick = async () => {
+    if (lock) return;
+    if (b.dataset.v === it.say.t) { lock = true; b.classList.add('ok'); sfx(true); $('#wt').className = 'ok-tip'; $('#wt').textContent = `${it.parts.join(' + ')} = ${it.say.t} (${it.he})`; await wait(1300); cb(first); }
+    else { first = false; b.classList.add('no'); sfx(false); $('#wt').textContent = 'זאת מילה אחרת. תסתכלו גם על הסוף של המילה.'; pl(); }
+  });
+}
+
+/* ---------- שאלה על טקסט: קודם מוצאים בטקסט את המשפט עם התשובה, ואז עונים ---------- */
+let GLOSS_ON = false;
+const QWORD_TIPS = [['how many', 'How many = כמה. התשובה היא מספר.'], ['how old', 'How old = בן כמה. התשובה היא גיל.'], ['what color', 'What color = איזה צבע. התשובה היא צבע.'],
+  ['who', 'Who = מי. התשובה היא אדם.'], ['where', 'Where = איפה. התשובה היא מקום.'], ['when', 'When = מתי. התשובה היא זמן.'], ['why', 'Why = למה. התשובה מתחילה ב-because.'],
+  ['what does', 'What does... do = מה הוא עושה. התשובה היא פעולה.'], ['what', 'What = מה. התשובה היא דבר.'], ['is ', 'שאלה שמתחילה ב-Is: עונים Yes, he is או No, he isn\'t.'],
+  ['does ', 'שאלה שמתחילה ב-Does: עונים Yes, she does או No, she doesn\'t.']];
+const qTip = t => (QWORD_TIPS.find(([k]) => t.toLowerCase().startsWith(k)) || [, ''])[1];
+function markNotes(t, notes) { (notes || []).forEach(([w]) => { const re = new RegExp('\\b(' + w.replace(/ /g, '\\s+') + ')\\b', 'i'); t = t.replace(re, '$1*'); }); return t; }
+function paperHtml(S, cls = '') {
+  return `<div class="paper ${S.paper ? '' : 'kid'} ${cls}"><div class="ph"><h3>${esc(S.title || '')}</h3>${S.unit ? `<span class="un">${esc(S.unit)}</span>` : ''}</div>
+    <p class="ptext">${S.text.map((o, i) => `<span class="sn" data-i="${i}">${kw(markNotes(o.t, S.notes))}</span>`).join(' ')}</p>
+    ${S.notes ? `<div class="pnotes">${S.notes.map(([w, h]) => `<span><b>*${esc(w)}</b> ${esc(h)}</span>`).join('')}</div>` : ''}</div>`;
+}
+const ftools = () => `<div class="ftools"><button class="btn ghost" id="lsn">🔊 להקשיב לטקסט</button><button class="btn ghost${GLOSS_ON ? ' on' : ''}" id="gls">🔤 ${GLOSS_ON ? 'מילון פועל: לוחצים על מילה' : 'מילה לא מוכרת?'}</button></div>`;
+function wireTools(S) {
+  $('#lsn').onclick = async () => { for (const [i, o] of S.text.entries()) { const el = $(`.sn[data-i="${i}"]`); if (!el) return; await say(o, el); await wait(150); } };
+  $('#gls').onclick = () => { GLOSS_ON = !GLOSS_ON; const b = $('#gls'); b.classList.toggle('on', GLOSS_ON); b.textContent = '🔤 ' + (GLOSS_ON ? 'מילון פועל: לוחצים על מילה' : 'מילה לא מוכרת?'); if (GLOSS_ON) toast('עכשיו לחיצה על מילה מראה מה היא אומרת. לחיצה נוספת על הכפתור מחזירה לבחירת משפט'); };
+}
+function qFind(q, S, cb, num) {
+  let first = true, miss = 0, lock = false;
+  const evid = q.ans !== null && q.ans !== undefined;
+  stage(`<div class="card fbox">${paperHtml(S)}<div class="fq">
+    <div class="qcard"><div class="qn">${num ? 'שאלה ' + num : 'שאלה'}</div><div class="qen">${spkBtn('pl', 'sm')}<span id="qt">${kw(q.q.t)}</span></div><div class="qhe">${esc(q.he)}</div></div>
+    ${evid ? `<div class="stp" id="s1"><b>1</b>לוחצים בטקסט על המשפט שיש בו את התשובה</div>` : ''}
+    <div class="stp" id="s2" style="${evid ? 'opacity:.4' : ''}"><b>${evid ? 2 : 1}</b>${q.kind === 'write' ? 'כותבים את התשובה' : q.kind === 'tf' ? 'נכון או לא נכון?' : 'בוחרים את התשובה'}</div>
+    <div id="aa"></div><div class="wrong-tip" id="wt"></div>${ftools()}</div></div>`);
+  wireTools(S);
+  const pl = () => say(q.q, $('#qt'), $('#pl')); $('#pl').onclick = pl; later(pl, 300);
+  const sents = $$('.sn');
+  const answer = () => {
+    $('#s2').style.opacity = 1; const aa = $('#aa');
+    if (q.kind === 'write') {
+      aa.innerHTML = `${q.fr ? `<div class="wframe" style="font-size:20px">${esc(q.fr).replace(/___/g, '<u>&nbsp;</u>')}</div>` : ''}
+        <div class="inrow" style="margin-top:8px"><input class="inp" id="in" placeholder="Write here..." autocomplete="off" spellcheck="false"><button class="btn sm" id="ck">בדיקה</button></div>`;
+      const inp = $('#in'); inp.focus({ preventScroll: true });
+      const check = async () => {
+        if (lock) return; const raw = inp.value; if (!raw.trim()) return; const n = norm(raw);
+        if (full(q.re).test(n) && !errMsg(n)) { lock = true; sfx(true); $('#wt').className = 'ok-tip'; $('#wt').textContent = '✓ ' + fixUp(raw) + ' ' + styleTip(raw); await wait(1400); return cb(first); }
+        sfx(false); noteErr(errMsg(n)); inp.classList.add('no'); setTimeout(() => inp.classList.remove('no'), 400);
+        if (!first) { lock = true; $('#wt').innerHTML = `אפשר לכתוב למשל: <span class="en">${esc(q.ex)}</span>`; await wait(2600); return cb(false); }
+        first = false; $('#wt').innerHTML = esc(errMsg(n) || 'עוד לא. תקראו שוב את המשפט הירוק ונסו עוד פעם. ') + (q.fr ? '' : '');
+      };
+      inp.onkeydown = e => { if (e.key === 'Enter') check(); }; $('#ck').onclick = check; return;
+    }
+    const opts = q.kind === 'tf' ? [{ o: '✓ נכון', ok: q.opts[0] === true, he: 1 }, { o: '✗ לא נכון', ok: q.opts[0] === false, he: 1 }]
+      : shuffle(q.opts.map((o, j) => ({ o, ok: j === 0 })));
+    aa.innerHTML = `<div class="fopts">${opts.map((x, j) => `<button class="opt${x.he ? ' he' : ''}" data-j="${j}">${esc(x.o)}</button>`).join('')}</div>`;
+    $$('#aa .opt').forEach(b => b.onclick = async () => {
+      if (lock) return; const x = opts[+b.dataset.j];
+      if (x.ok) { lock = true; b.classList.add('ok'); sfx(true); $('#wt').textContent = ''; await wait(900); cb(first); }
+      else { first = false; b.classList.add('no'); sfx(false); setTimeout(() => b.classList.remove('no'), 400); $('#wt').textContent = (q.kind === 'tf' ? 'תקראו שוב את המשפט הירוק. מה כתוב בו?' : qTip(q.q.t) || 'לא זה. תקראו שוב את המשפט הירוק.'); }
+    });
+  };
+  if (!evid) { sents.forEach(s => s.style.cursor = 'text'); answer(); return; }
+  let found = false;
+  sents.forEach(s => s.onclick = async () => {
+    if (found || GLOSS_ON) return; const i = +s.dataset.i;
+    if (i === q.ans) { found = true; stopAll(); s.classList.remove('hint'); s.classList.add('ok'); sfx(true); $('#s1').classList.add('done'); $('#wt').textContent = ''; say(S.text[i], s); answer(); }
+    else {
+      first = false; miss++; sfx(false); s.classList.add('no'); setTimeout(() => s.classList.remove('no'), 400);
+      $('#wt').textContent = miss >= 2 ? 'המשפט שמהבהב בצהוב. קראו אותו.' : 'המשפט הזה לא עונה על השאלה. ' + (qTip(q.q.t) || 'מה השאלה מחפשת?');
+      if (miss >= 2) sents[q.ans].classList.add('hint');
+    }
+  });
+}
+
+/* ---------- תעודה להדפסה ---------- */
+function printCert(n) {
+  const T = certs()[n], c = D.chapters[n - 1], nm = store.get('name', '');
+  $('#print').innerHTML = `<div class="pcert"><div class="in"><div class="lg">SPEED<i>READ</i> · Click</div><div class="md">🏅</div><h1>תעודת הצטיינות</h1>
+    <div class="nm">${esc(nm) || '&nbsp;'}</div><div class="t">סיים/ה בהצלחה את פרק ${n}: ${esc(c.he)}</div><div class="en">${esc(c.title)}</div>
+    <div class="t">${esc(c.goal)} · ציון במבחן ${T.sc}/${T.n}</div><div class="row"><span>תאריך: ${esc(T.date)}</span><span>חתימת ההורה</span></div></div></div>`;
+  setTimeout(() => window.print(), 300);
+}
+
+/* ---------- דוח להורה ---------- */
+function openReport() {
+  newRun();
+  const p = prog(), E = store.get('errs', {}), T = certs(), ds = store.get('days', []);
+  $('#rep').innerHTML = `<div class="card"><h3>בקצרה</h3><div class="stats" style="margin:0">
+      <div class="stat">📅 <b>${ds.length}</b> ימי לימוד</div><div class="stat">🔥 <b>${streak()}</b> ברצף</div><div class="stat">⭐ <b>${totalStars()}</b> כוכבים</div><div class="stat">🏅 <b>${Object.keys(T).length}</b> תעודות</div></div></div>`
+    + Object.keys(D.content).map(Number).map(n => { const C = D.content[n], c = D.chapters[n - 1], pp = p[n] || {}, dn = C.stations.filter(s => pp[s.id]).length;
+      const errs = Object.entries(E[n] || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const lines = [...store.get('pic' + n, []), ...store.get('me' + n, [])];
+      return `<div class="card"><h3>פרק ${n}: ${esc(c.he)} <span class="en" style="font-size:15px;color:var(--a-d)">${esc(c.title)}</span></h3>
+        <p class="mut" style="margin:0 0 6px">${dn}/${C.stations.length} תחנות${T[n] ? ` · מבחן: ${T[n].sc}/${T[n].n} (${esc(T[n].date)})` : ' · המבחן עוד לא עבר'}</p>
+        <table>${C.stations.map(s => `<tr><td>${esc(s.t)}</td><td>${pp[s.id] ? '★'.repeat(pp[s.id]) + '☆'.repeat(3 - pp[s.id]) : '<span class="mut" style="letter-spacing:0">עוד לא</span>'}</td></tr>`).join('')}</table>
+        ${errs.length ? `<h3 style="margin-top:12px">על מה כדאי לחזור</h3>${errs.map(([m, k]) => `<div>• ${esc(m)} <span class="mut">(${k} פעמים)</span></div>`).join('')}` : ''}
+        ${lines.length ? `<h3 style="margin-top:12px">משפטים שכתב/ה לבד</h3><div class="note" style="max-width:none">${lines.map(l => `<div>${esc(l)}</div>`).join('')}</div>` : ''}</div>`; }).join('');
+  show('sRep');
+}
+
+/* "עכשיו אתם": הילד אומר את המשפט, והמילים שנשמעו נצבעות בירוק (בלי ציון) */
+function sayBack(o, el, btn, fb) {
+  stopAll(); const target = norm(o.t).split(' '), got = new Set();
+  btn.classList.add('live'); btn.textContent = '🎤 מקשיב...';
+  rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 3;
+  rec.onresult = e => { const h = []; for (const r of e.results) for (const a of r) h.push(...norm(a.transcript).split(' '));
+    target.forEach((w, i) => { if (h.includes(w)) got.add(i); }); $$('.kw', el).forEach((s, i) => s.classList.toggle('got', got.has(i))); };
+  rec.onend = () => { clearTimeout(recTimer); btn.classList.remove('live'); btn.textContent = '🎤 עוד פעם';
+    if (!fb.isConnected) return; const pct = got.size / target.length;
+    fb.className = pct >= .7 ? 'ok-tip' : 'wrong-tip'; fb.textContent = pct >= .7 ? (pct >= 1 ? 'מושלם! 🌟' : 'יפה מאוד!') : 'מקשיבים שוב ומנסים עוד פעם'; if (pct >= .7) sfx(true); };
+  try { rec.start(); } catch (e) {}
+  recTimer = setTimeout(() => { try { rec && rec.stop(); } catch (e) {} }, 6000);
+}
+
+/* ---------- לוחצים על מילה באנגלית ושומעים מה היא אומרת ---------- */
+function glossMap() {
+  if (!CC) return {}; if (CC._gl) return CC._gl;
+  const g = { ...(CC.gloss || {}) };
+  CC.stations.forEach(s => (s.words || []).forEach(w => { g[w.say.t.toLowerCase()] = w.he; }));
+  return (CC._gl = g);
+}
+function allWords() { return CC.stations.filter(s => s.words).map(s => s.words); }
+document.addEventListener('click', e => {
+  const k = e.target.closest('.kw'); const old = $('.wtip'); if (old) old.remove();
+  if (!k || k.closest('button') || !CC || (k.closest('.sn') && !GLOSS_ON)) return;
+  const w = k.textContent.toLowerCase().replace(/[^a-z']/g, ''), he = glossMap()[w]; if (!he) return;
+  const t = document.createElement('div'); t.className = 'wtip'; t.innerHTML = `<b>${esc(w)}</b> ${esc(he)}`; document.body.appendChild(t);
+  const r = k.getBoundingClientRect(); t.style.top = (r.top - t.offsetHeight - 8) + 'px'; t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, r.left + r.width / 2 - t.offsetWidth / 2)) + 'px';
+  const o = { v: 'n', t: w }; if (D.times[key(o)]) AU.play(A(o));
+  setTimeout(() => t.remove(), 2600);
+});
+
+/* ---------- המילון של הפרק ---------- */
+function openDict() {
+  const ov = document.createElement('div'); ov.className = 'dict';
+  ov.innerHTML = `<div class="dbox card"><div class="dh"><b>📖 המילים של פרק ${CHN}</b><button class="btn ghost" id="dx">סגירה ✕</button></div><div class="dl">${allWords().map((ws, d) => `<div class="day"><b>יום ${d + 1}</b></div>
+    <div class="dg">${ws.map(w => `<button class="dw" data-t="${esc(w.say.t)}">${w.img ? `<img src="${IMG(w.img)}" alt="">` : `<span class="emo">${esc(w.emo || '')}</span>`}<b>${esc(w.say.t)}</b><span>${esc(w.he)}</span></button>`).join('')}</div>`).join('')}</div></div>`;
+  document.body.appendChild(ov);
+  ov.onclick = e => { if (e.target === ov || e.target.id === 'dx') { ov.remove(); return; } const b = e.target.closest('.dw'); if (b) say({ v: 'n', t: b.dataset.t }, b.querySelector('b')); };
+}
+
+/* ---------- התחנות ---------- */
+const RUN = {
+  learn(st) {
+    let ci = 0;
+    const cards = st.cards;
+    const dots = () => `<div class="dots">${cards.map((_, i) => `<i class="${i < ci ? 'done' : i === ci ? 'on' : ''}"></i>`).join('')}</div>`;
+    // פתיחה: המורה ליד הלוח, מה לומדים היום
+    const intro = () => {
+      const I = st.intro; setBar(0, cards.length);
+      stage(`<div class="card lc"><div class="ihead"><img src="${IMG(I.img)}" alt=""><div class="iboard"><div class="bt">${esc(I.title)}</div>
+        ${I.board.map((o, i) => `<button class="bl" data-i="${i}">${kw(o.t)}</button>`).join('')}</div></div>
+        <div class="howto">${esc(I.note)}</div><div class="nav" style="margin:0"><button class="btn" id="nx">מתחילים ←</button></div></div>`);
+      $$('.bl').forEach(b => b.onclick = () => say(I.board[+b.dataset.i], b));
+      $('#nx').onclick = () => { stopAll(); card(); };
+      (async () => { await wait(500); for (const [i, o] of I.board.entries()) { const b = $$('.bl')[i]; if (!b) return; b.classList.add('on'); await say(o, b); await wait(350); } })();
+    };
+    // כרטיס: המבנה וההסבר, ואז דוגמה אחרי דוגמה
+    const card = () => {
+      setBar(ci, cards.length); const c = cards[ci];
+      if (c.rule) {
+        stage(`<div class="card lc">${dots()}<div class="q" style="text-align:center">הכלל של הפרק</div>
+          <div class="rule">${c.rows.map(r => `<div>${esc(r[0])}</div><div>${esc(r[1])}</div>`).join('')}</div>
+          <div class="pexp">${esc(c.note)}</div><div class="nav"><button class="btn" id="nx">הבנתי, לתרגול</button></div></div>`);
+        $('#nx').onclick = () => doneScreen(0, 0, 'הכרתם את הכלל!');
+        return;
+      }
+      stage(`<div class="card lc" style="justify-content:center">${dots()}<div class="frame">${esc(c.frame)} <u>&nbsp;</u></div><div class="mean">${esc(c.he)}</div>
+        <div class="pexp" style="font-size:19px">${esc(c.explain)}</div><div class="nav"><button class="btn" id="nx">לדוגמאות ←</button></div></div>`);
+      $('#nx').onclick = () => slide(0);
+    };
+    const slide = k => {
+      const c = cards[ci], e = c.ex[k], [o, he, img] = e, me = /^I /.test(o.t), sp = VOICE_IMG[o.v] || 'emma';
+      const pic = me
+        ? `<div class="sl one"><div class="sbub" id="tx">${kw(o.t)}</div><img class="shero" src="${IMG(img)}" alt=""></div>`
+        : `<div class="sl two"><img class="shero" src="${IMG(img)}" alt=""><div class="who2"><div class="sbub" id="tx">${kw(o.t)}</div><img src="${IMG(sp)}" alt=""></div></div>`;
+      stage(`<div class="card lc">${dots()}<div class="slh"><span class="en">${esc(c.frame)}</span> · דוגמה ${k + 1} מתוך ${c.ex.length}</div>
+        <div class="slw">${k ? '<button class="arr prev" id="pv" aria-label="הקודם">→</button>' : '<span class="arr-sp"></span>'}${pic}<button class="arr next" id="nx" aria-label="הבא">←</button></div>
+        <div class="slhe">${esc(he)}</div>
+        <div class="row" style="justify-content:center">${spkBtn('pl')}${SR ? '<button class="btn ghost" id="mic">🎤 עכשיו אתם אומרים</button>' : ''}</div>
+        <div class="ok-tip" id="fb"></div></div>`);
+      const pl = () => say(o, $('#tx'), $('#pl')); $('#pl').onclick = pl;
+      if (SR) $('#mic').onclick = () => sayBack(o, $('#tx'), $('#mic'), $('#fb'));
+      $('#nx').onclick = () => { stopAll(); k + 1 < c.ex.length ? slide(k + 1) : check(); };
+      if ($('#pv')) $('#pv').onclick = () => { stopAll(); slide(k - 1); };
+      later(pl, 350);
+    };
+    const check = () => qPick(cards[ci].check, () => { ci++; card(); }, '✓ בודקים אותי: ' + cards[ci].check.q);
+    st.intro ? intro() : card();
+  },
+
+  words(st) {
+    const ws = st.words, heard = new Set();
+    const media = w => w.img ? `<img src="${IMG(w.img)}" alt="">` : `<span class="emo">${esc(w.emo || '')}</span>`;
+    stage(`<div class="card box" style="justify-content:flex-start;gap:10px"><div class="howto">👆 לוחצים על כל מילה: שומעים אותה ורואים מה היא אומרת. כשכל המילים מסומנות ✓ עוברים למשחק</div>
+      <div class="wgrid n${ws.length > 12 ? 'l' : 's'}">${ws.map((w, i) => `<button class="wcard" data-i="${i}">${media(w)}<b>${esc(w.say.t)}</b><span>${esc(w.he)}</span></button>`).join('')}</div>
+      <button class="btn" id="go" disabled>🎮 למשחק (0/${ws.length})</button></div>`);
+    $$('.wcard').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i; heard.add(i); b.classList.add('ok'); say(ws[i].say, b.querySelector('b'));
+      $('#go').textContent = `🎮 למשחק (${heard.size}/${ws.length})`; $('#go').disabled = heard.size < ws.length;
+    });
+    $('#go').onclick = () => {
+      // משחק: שומעים מילה באנגלית ובוחרים מה היא אומרת
+      const rounds = shuffle(ws).slice(0, Math.min(8, ws.length));
+      series(rounds, (w, cb) => {
+        const opts = shuffle([w, ...shuffle(ws.filter(x => x !== w)).slice(0, 2)]);
+        let first = true, lock = false;
+        stage(`<div class="card box"><div class="q">מה המילה אומרת? מקשיבים ובוחרים</div><div class="row" style="justify-content:center">${spkBtn('pl')}<div class="sent" id="tx">${kw(w.say.t)}</div></div>
+          <div class="pics n3">${opts.map((x, j) => `<button class="pc wopt" data-j="${j}">${media(x)}<span>${esc(x.he)}</span></button>`).join('')}</div></div>`);
+        const pl = () => say(w.say, $('#tx'), $('#pl')); $('#pl').onclick = pl; later(pl, 300);
+        $$('.wopt').forEach(b => b.onclick = async () => {
+          if (lock) return;
+          if (opts[+b.dataset.j] === w) { lock = true; b.classList.add('ok'); sfx(true); await wait(700); cb(first); }
+          else { first = false; b.classList.add('no'); sfx(false); setTimeout(() => b.classList.remove('no'), 400); }
+        });
+      }, (sc, n) => doneScreen(sc, n, 'מכירים את כל המילים של היום!'));
+    };
+  },
+
+
+  sort(st) {
+    const items = shuffle(st.items); let i = 0, sc = 0;
+    const got = [[], []];
+    const draw = () => {
+      if (i >= items.length) return doneScreen(sc, items.length, 'מיינתם הכל!');
+      setBar(i, items.length); const [w, bin] = items[i]; let first = true;
+      stage(`<div class="card box"><div class="q">לאיזו קופסה זה שייך? ${esc(w)} הולך עם...</div><button class="sorti" id="sw">${ICON.spk}<span>${esc(w)}</span></button><div class="wrong-tip" id="wt"></div>
+        <div class="bins">${st.bins.map((b, k) => `<button class="bin" data-k="${k}"><b>${esc(b)}</b><div class="got">${got[k].map(x => `<span>${esc(x)}</span>`).join('')}</div></button>`).join('')}</div></div>`);
+      const word = $('#sw'); word.onclick = () => items[i][3] && say(items[i][3]);
+      $$('.bin').forEach(b => b.onclick = async () => {
+        if (+b.dataset.k === bin) { sfx(true); got[bin].push(w); if (first) sc++; await say(items[i][2]); i++; draw(); }
+        else { first = false; sfx(false); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); $('#wt').textContent = (st.tips || [])[bin] || 'לא זה. נסו שוב.'; }
+      });
+    };
+    draw();
+  },
+
+  listen(st) { series(shuffle(st.items), (it, cb) => qPick(it, cb), (sc, n) => doneScreen(sc, n, 'האוזן כבר מבינה משפטים!')); },
+  choose(st) { series(shuffle(st.items), qChoose, (sc, n) => doneScreen(sc, n, 'השלמתם את כל המשפטים!')); },
+  build(st) { series(shuffle(st.items), qBuild, (sc, n) => doneScreen(sc, n, 'בניתם משפטים שלמים!')); },
+
+  match(st) {
+    let r = 0, miss = 0, total = 0;
+    const round = () => {
+      if (r >= st.rounds.length) return doneScreen(Math.max(0, total - miss), total, 'התאמתם הכל!');
+      setBar(r, st.rounds.length);
+      const R = st.rounds[r]; total += R.length;
+      const L = shuffle(R.map((x, j) => ({ x, j }))), P = shuffle(R.map((x, j) => ({ x, j })));
+      let sel = null, left = R.length;
+      stage(`<div class="card box"><div class="q">לוחצים על משפט, ואז על התמונה שלו</div><div class="mgrid"><div class="mcol">${L.map(o => `<button class="ms" data-j="${o.j}"><span class="spk sm" style="width:34px;height:34px">${ICON.spk}</span><span>${kw(o.x[0].t)}</span></button>`).join('')}</div>
+        <div class="mcol">${P.map(o => `<button class="mp" data-j="${o.j}"><img src="${IMG(o.x[1])}" alt=""></button>`).join('')}</div></div></div>`);
+      $$('.ms').forEach(b => b.onclick = () => { $$('.ms').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = b; say(R[+b.dataset.j][0], b); });
+      $$('.mp').forEach(b => b.onclick = async () => {
+        if (!sel) { toast('קודם לוחצים על משפט'); return; }
+        if (sel.dataset.j === b.dataset.j) { sfx(true); sel.classList.remove('sel'); sel.classList.add('ok'); b.classList.add('ok'); sel = null; if (--left === 0) { await wait(600); r++; round(); } }
+        else { miss++; sfx(false); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); }
+      });
+    };
+    round();
+  },
+
+  comic(st) {
+    // כל החללים לפי הסדר; ממלאים מבנק המילים
+    const blanks = []; st.panels.forEach((p, pi) => p.lines.forEach((l, li) => (l[1].match(/\{(\w+)\}/g) || []).forEach(m => blanks.push(m.slice(1, -1)))));
+    let bi = 0, miss = 0;
+    const html = () => { let k = 0; return st.panels.map((p, pi) => `<div class="panel" id="pn${pi}" style="background:${p.bg}">${p.lines.map((l, li) => `<div class="bbl${li % 2 ? ' r' : ''}" id="bl${pi}_${li}">${esc(l[1]).replace(/\{(\w+)\}/g, (_, w) => { const j = k++; return `<span class="blank${j < bi ? ' fill' : j === bi ? ' now' : ''}">${j < bi ? w : '&nbsp;'}</span>`; })}</div>`).join('')}
+      <div class="cs n${p.chars.length}">${p.chars.map(c => `<img src="${IMG(c)}" alt="">`).join('')}</div></div>`).join(''); };
+    const draw = () => {
+      setBar(bi, blanks.length);
+      const doneAll = bi >= blanks.length;
+      stage(`<div class="card box" style="justify-content:flex-start"><div class="q">${doneAll ? 'הקומיקס מוכן! מקשיבים לו' : 'משלימים את מה שהדמויות אומרות (המקום הצהוב)'}</div>
+        ${doneAll ? `<div class="row"><button class="btn ghost" id="play">▶ להשמיע את הקומיקס</button><button class="btn" id="fin">סיימתי</button></div>` : `<div class="bank comic-bank">${st.bank.map(w => `<button class="wt" data-w="${w}">${w}</button>`).join('')}</div>`}<div class="comic">${html()}</div></div>`);
+      if (doneAll) {
+        const play = async () => { for (const [pi, p] of st.panels.entries()) for (const [li, l] of p.lines.entries()) { const el = $('#bl' + pi + '_' + li); if (!el) return; $$('.panel').forEach(x => x.classList.remove('play')); $('#pn' + pi).classList.add('play'); el.innerHTML = kw(l[0].t); await say(l[0], el); await wait(250); } $$('.panel').forEach(x => x.classList.remove('play')); };
+        $('#play').onclick = play; $('#fin').onclick = () => doneScreen(Math.max(0, blanks.length - miss), blanks.length, 'כתבתם קומיקס באנגלית!'); later(play, 500);
+      } else $$('.bank .wt').forEach(b => b.onclick = () => {
+        if (b.dataset.w === blanks[bi]) { sfx(true); bi++; draw(); }
+        else { miss++; sfx(false); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); }
+      });
+    };
+    draw();
+  },
+
+  shadow(st) {
+    series(st.items, (it, cb) => shadowOne(it, cb), (sc, n) => doneScreen(sc, n, 'אמרתם משפטים שלמים באנגלית!'));
+  },
+
+  read(st) {
+    let li = 0, sc = 0, nq = 0; const added = [];
+    const photo = () => `<div class="photo">${added.length ? added.map(k => `<img src="${IMG(k)}" alt="">`).join('') : '<span class="empty">התמונה תתמלא תוך כדי הסיפור</span>'}</div>`;
+    const line = () => {
+      if (li >= st.lines.length) return whole();
+      setBar(li, st.lines.length); const L = st.lines[li];
+      if (L.add && !added.includes(L.add)) added.push(L.add);
+      stage(`<div class="card story">${photo()}<h2>${esc(st.title)}</h2><div class="past">${st.lines.slice(0, li).map(x => `<div>${esc(x.say.t)}</div>`).join('')}</div>
+        <div class="cur">${spkBtn('pl', 'sm')}<span class="t" id="tx">${kw(L.say.t)}</span></div><div class="trans" id="tr"><button class="link" id="sh">מה זה אומר?</button></div><div id="mq"></div></div>`);
+      $('#sh').onclick = () => $('#tr').textContent = L.he;
+      const pl = () => say(L.say, $('#tx'), $('#pl')); $('#pl').onclick = pl;
+      (async () => {
+        await wait(250); await pl(); if (!$('#mq')) return;
+        if (!L.q) { $('#mq').innerHTML = `<div class="nav" style="margin:0"><button class="btn" id="nx">הלאה</button></div>`; $('#nx').onclick = () => { li++; line(); }; return; }
+        nq++; let first = true; const q = L.q, opts = shuffle(q.opts.map((o, j) => ({ o, ok: j === 0 })));
+        $('#mq').innerHTML = `<div class="mini"><div class="q">${esc(q.t)}</div>${q.kind === 'img'
+          ? `<div class="pics n${opts.length}">${opts.map((x, j) => `<button class="pc" data-j="${j}"><img src="${IMG(x.o)}" alt=""></button>`).join('')}</div>`
+          : `<div class="wopts">${opts.map((x, j) => `<button class="opt pc" data-j="${j}" style="aspect-ratio:auto">${esc(x.o)}</button>`).join('')}</div>`}</div>`;
+        $$('#mq .pc').forEach(b => b.onclick = async () => {
+          if (opts[+b.dataset.j].ok) { b.classList.add('ok'); sfx(true); if (first) sc++; await wait(700); li++; line(); }
+          else { b.classList.add('no'); first = false; sfx(false); setTimeout(() => b.classList.remove('no'), 400); }
+        });
+      })();
+    };
+    const whole = () => {
+      setBar(st.lines.length - 1, st.lines.length);
+      stage(`<div class="card story">${photo()}<h2>${esc(st.title)}</h2><div style="direction:ltr;text-align:left;font:700 clamp(18px,3.2vw,24px)/1.6 var(--en)">${st.lines.map((x, i) => `<div id="w${i}">${kw(x.say.t)}</div>`).join('')}</div>
+        <div class="nav"><button class="btn ghost" id="all">🔊 כל הסיפור</button><button class="btn" id="q">לשאלות</button></div></div>`);
+      $('#all').onclick = async () => { for (const [i, x] of st.lines.entries()) { if (!$('#w' + i)) return; await say(x.say, $('#w' + i)); await wait(200); } };
+      $('#q').onclick = () => series(shuffle(st.tf), (t, cb) => {
+        let first = true, lock = false;
+        stage(`<div class="card box">${photo()}<div class="q">לפי הסיפור, זה נכון?</div><div class="row">${spkBtn('pl', 'sm')}<div class="sent" id="tx">${kw(t[0].t)}</div></div>
+          <div class="wopts"><button class="opt" data-v="1" style="font-family:var(--hd)">✓ נכון</button><button class="opt" data-v="0" style="font-family:var(--hd)">✗ לא נכון</button></div></div>`);
+        const pl = () => say(t[0], $('#tx'), $('#pl')); $('#pl').onclick = pl; pl();
+        $$('.opt').forEach(b => b.onclick = async () => { if (lock) return; if ((b.dataset.v === '1') === t[1]) { lock = true; b.classList.add('ok'); sfx(true); await wait(700); cb(first); } else { b.classList.add('no'); first = false; sfx(false); } });
+      }, (s2, n2) => doneScreen(sc + s2, nq + n2, 'קראתם סיפור שלם והבנתם אותו!'));
+    };
+    line();
+  },
+
+  picture(st) {
+    const done = {}, lines = []; let hintT = null, hl = 0, hints = 0;
+    const draw = () => {
+      const n = Object.keys(done).length; setBar(n, st.need);
+      if (n >= st.need) store.set('pic' + CHN, lines);
+      if (n >= st.need) return doneScreen(Math.max(1, st.need - Math.floor(hints / 2)), st.need, 'תיארתם תמונה שלמה באנגלית!', `<div class="note" style="margin:8px auto">${lines.map(l => `<div>${esc(l)}</div>`).join('')}</div>`);
+      stage(`<div class="card box" style="justify-content:flex-start"><div class="q">כותבים ${st.need} משפטים על התמונה, משפט על כל אחד</div>
+        <div class="pscene"><img src="${IMG(st.img)}" alt="">${st.scene.map(s => `<div class="mk${hintT === s.id ? ' hint' : ''}" style="left:${s.x}%;top:${s.y}%">${done[s.id] ? '<span class="ok">✓</span>' : ''}${s.label ? `<span class="lb">${esc(s.label)}</span>` : ''}</div>`).join('')}</div>
+        <div class="note">${lines.length ? lines.map(l => `<div>${esc(l)}</div>`).join('') : '<span style="color:#c9b98a;font-family:var(--he);font-size:16px">כאן יופיעו המשפטים שלכם</span>'}</div>
+        <div class="inrow"><input class="inp" id="in" placeholder="Write a sentence..." autocomplete="off" autocapitalize="sentences" spellcheck="false"><button class="btn sm" id="ck">בדיקה</button></div>
+        <div id="fb" class="wrong-tip"></div>
+        ${hintT ? `<div class="hintbox">${hintHtml()}</div>` : ''}<button class="btn hint" id="hn">💡 עזרה</button></div>`);
+      const inp = $('#in'); inp.focus({ preventScroll: true });
+      inp.onkeydown = e => { if (e.key === 'Enter') check(); };
+      $('#ck').onclick = check;
+      $('#hn').onclick = () => {
+        hints++;
+        const t = st.targets.find(x => x.id === hintT && !done[x.id]);
+        if (t) hl = Math.min(hl + 1, t.hint.length - 1); else { hintT = st.targets.find(x => !done[x.id]).id; hl = 0; }
+        const v = inp.value; draw(); $('#in').value = v;
+      };
+    };
+    const hintHtml = () => { const t = st.targets.find(x => x.id === hintT), h = t.hint; return `${esc(h[0])}${hl >= 1 ? `<span class="en">${esc(h[Math.min(hl, h.length - 1)])}</span>` : ''}`; };
+    const check = () => {
+      const raw = $('#in').value; if (!raw.trim()) return; const n = norm(raw);
+      const hits = st.targets.filter(t => !done[t.id] && t.ok.some(re => full(re).test(n)));
+      const hit = hits.find(t => n.includes(t.id)) || hits.find(t => hintT === t.id) || hits[0];
+      if (hit) {
+        done[hit.id] = 1; lines.push(fixUp(raw)); sfx(true); if (hintT === hit.id) { hintT = null; hl = 0; }
+        const tip = styleTip(raw); draw(); if ($('#fb')) { $('#fb').className = 'ok-tip'; $('#fb').textContent = '✓ נכון! ' + tip; } return;
+      }
+      sfx(false); $('#in').classList.add('no'); setTimeout(() => $('#in') && $('#in').classList.remove('no'), 400);
+      const again = st.targets.find(t => done[t.id] && t.ok.some(re => full(re).test(n)));
+      $('#fb').className = 'wrong-tip';
+      noteErr(errMsg(n));
+      $('#fb').textContent = again ? 'את זה כבר כתבתם. תכתבו על משהו אחר בתמונה.' : errMsg(n) || 'עוד לא. תסתכלו מה רואים בתמונה ונסו שוב, או לחצו על עזרה.';
+    };
+    draw();
+  },
+
+  write(st) {
+    let i = 0; const lines = store.get('me' + CHN, []).slice(0, 0);
+    const draw = () => {
+      if (i >= st.prompts.length) return finish();
+      setBar(i, st.prompts.length); const P = st.prompts[i];
+      stage(`<div class="card box" style="justify-content:flex-start"><div class="q">${esc(st.q0 || 'כותבים, משפט אחרי משפט')}</div>
+        <div class="note" style="min-height:${Math.max(2, st.prompts.length) * 1.7}em">${lines.map(l => `<div>${esc(l)}</div>`).join('')}</div>
+        <div class="bub" style="font-size:22px">${esc(P.q)}</div>${P.fr ? `<div class="wframe">${esc(P.fr).replace(/___/g, '<u>&nbsp;</u>')}</div>` : ''}
+        <div class="inrow"><input class="inp" id="in" placeholder="${esc(P.fr ? P.fr.replace(/___/g, '...') : P.ex)}" autocomplete="off" autocapitalize="sentences" spellcheck="false"><button class="btn sm" id="ck">בדיקה</button></div>
+        <div id="fb" class="wrong-tip"></div><button class="link" id="ex">💡 איך כותבים? הדוגמה</button></div>`);
+      const inp = $('#in'); inp.focus({ preventScroll: true }); inp.onkeydown = e => { if (e.key === 'Enter') check(); };
+      $('#ck').onclick = check;
+      $('#ex').onclick = () => { $('#fb').className = 'ok-tip'; $('#fb').innerHTML = `למשל: <span class="en">${esc(P.ex)}</span> (ולשים את המילים שלכם)`; };
+    };
+    const check = () => {
+      const raw = $('#in').value, P = st.prompts[i]; if (!raw.trim()) return; const n = norm(raw);
+      // אפשר כמה משפטים בבת אחת (פסיק, נקודה, and): כל חלק נבדק לבד
+      const parts = raw.split(/[.,;!?]+|\band\b(?=\s+(?:i|he|she|it|we|they|my)\b)/i).map(x => x.trim()).filter(Boolean), ns = parts.map(norm);
+      const okAny = x => new RegExp(st.ok).test(x) && !errMsg(x);
+      if (ns.some(x => full(P.re).test(x)) && ns.every(okAny)) {
+        parts.forEach(x => lines.push(fixUp(x))); sfx(true); const tip = styleTip(parts[parts.length - 1]); i++;
+        // משפט נוסף שעונה כבר על השאלה הבאה: מדלגים עליה
+        for (let j = 1; j < ns.length && i < st.prompts.length; j++) if (full(st.prompts[i].re).test(ns[j])) i++;
+        draw(); if (tip && $('#fb')) { $('#fb').className = 'ok-tip'; $('#fb').textContent = '✓ ' + tip; } return; }
+      sfx(false); $('#in').classList.add('no'); setTimeout(() => $('#in') && $('#in').classList.remove('no'), 400);
+      $('#fb').className = 'wrong-tip';
+      noteErr(errMsg(n));
+      $('#fb').innerHTML = esc(errMsg(n) || 'כמעט. משלימים את המשפט שבמסגרת, למשל:') + ` <span class="en">${esc(P.ex)}</span>`;
+    };
+    const finish = () => {
+      store.set('me' + CHN, lines);
+      const tts = 'speechSynthesis' in window;
+      doneScreen(0, 0, st.done || 'כתבתם פסקה שלמה!', `<div class="note" style="margin:8px auto">${lines.map(l => `<div>${esc(l)}</div>`).join('')}</div>
+        ${tts ? '<button class="btn ghost" id="rd">🔊 להקשיב לפסקה שלי</button>' : ''}<p class="sub" style="margin:8px 0 0">עכשיו מעתיקים למחברת וקוראים בקול לאמא.</p>`);
+      if (tts) $('#rd').onclick = () => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(lines.join(' ')); u.lang = 'en-US'; u.rate = .85; speechSynthesis.speak(u); };
+    };
+    draw();
+  },
+
+  syll(st) {
+    // 1. שקפי הסבר  2. חותכים כל מילה לחלקים  3. שומעים ובוחרים בין מילים דומות
+    let si = 0, sc = 0;
+    const slide = () => {
+      if (si >= st.intro.length) return cutAll();
+      const [h, ex, tip] = st.intro[si];
+      stage(`<div class="card box"><div class="slide"><h2>${esc(h)}</h2><div class="exw">${esc(ex)}</div><div class="howto">${esc(tip)}</div>
+        <button class="btn" id="nx">${si + 1 < st.intro.length ? 'הבא ←' : 'מתחילים לחתוך ✂️'}</button></div></div>`);
+      $('#nx').onclick = () => { si++; slide(); };
+    };
+    const items = shuffle(st.items), N = items.length * 2;
+    const cutAll = () => series(items, (it, cb) => {
+      const w = it.say.t, cuts = []; let acc = 0; it.parts.slice(0, -1).forEach(p => { acc += p.length; cuts.push(acc); });
+      const got = new Set(); let first = true, miss = 0;
+      const partOf = k => { let a = 0; for (let j = 0; j < it.parts.length; j++) { a += it.parts[j].length; if (k < a) return j; } return 0; };
+      stage(`<div class="card box"><div class="q">איפה חותכים? לוחצים בין האותיות (${cuts.length === 1 ? 'חיתוך אחד' : cuts.length + ' חיתוכים'})</div>
+        <div class="sw" id="sw">${[...w].map((ch, k) => (k ? `<button class="ct" data-k="${k}" aria-label="לחתוך כאן"></button>` : '') + `<span class="lt" data-k="${k}">${esc(ch)}</span>`).join('')}</div>
+        <div class="heh" id="hh" style="min-height:1.4em"></div><div class="wrong-tip" id="wt"></div><div class="nav" id="nv"></div></div>`);
+      $$('.ct').forEach(b => b.onclick = async () => {
+        const k = +b.dataset.k;
+        if (cuts.includes(k)) {
+          got.add(k); b.classList.add('on'); sfx(true);
+          if (got.size === cuts.length) {
+            $('#sw').classList.add('done'); $$('.lt').forEach(l => { l.classList.remove('hint'); l.classList.add('p' + partOf(+l.dataset.k)); });
+            if (first) sc++; $('#wt').textContent = ''; $('#hh').innerHTML = `<b class="en" style="font-size:22px">${esc(it.parts.join(' + '))}</b> = ${esc(it.he)}`;
+            await say(it.say, null); $('#nv').innerHTML = '<button class="btn" id="nx">הבא ←</button>'; $('#nx').onclick = () => cb(true);
+          }
+        } else {
+          first = false; miss++; sfx(false); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400);
+          $('#wt').textContent = miss >= 2 ? `החלק הראשון מסומן בצהוב: ${it.parts[0]}` : 'לא כאן. חפשו מילה קטנה שאתם מכירים בתוך המילה.';
+          if (miss >= 2) $$('.lt').forEach(l => l.classList.toggle('hint', +l.dataset.k < it.parts[0].length));
+        }
+      });
+    }, () => quiz());
+    const quiz = () => series(shuffle(st.items), qSyll, (s2) => doneScreen(sc + s2, N, 'קוראים מילים ארוכות עד הסוף!'));
+    slide();
+  },
+
+  qwords(st) {
+    const L = st.learn;
+    stage(`<div class="card box"><div class="q">כל שאלה מחפשת סוג אחר של תשובה. לוחצים על כל שורה ושומעים</div>
+      <div class="qtab">${L.map((r, i) => `<button class="qrow" data-i="${i}"><b>${esc(r[0].t)}</b><span>${esc(r[1])}</span><i>${esc(r[2])}</i></button>`).join('')}</div>
+      <button class="btn" id="go">🔍 לבלש השאלות</button></div>`);
+    $$('.qrow').forEach(b => b.onclick = () => say(L[+b.dataset.i][0], b.querySelector('b')));
+    $('#go').onclick = () => series(shuffle(st.items), (it, cb) => {
+      const opts = shuffle(it.opts.map((o, j) => ({ o, ok: j === 0 }))); let first = true, lock = false;
+      stage(`<div class="card box"><div class="q">איזו תשובה מתאימה לשאלה? (לא צריך לדעת את התשובה, רק מה השאלה מחפשת)</div>
+        <div class="row">${spkBtn('pl')}<div class="sent" id="tx">${kw(it.say.t)}</div></div>
+        <div class="wopts col">${opts.map((x, j) => `<button class="opt en" data-j="${j}">${esc(x.o)}</button>`).join('')}</div><div class="wrong-tip" id="wt"></div></div>`);
+      const pl = () => say(it.say, $('#tx'), $('#pl')); $('#pl').onclick = pl; later(pl, 300);
+      $$('.opt').forEach(b => b.onclick = async () => {
+        if (lock) return; const x = opts[+b.dataset.j];
+        if (x.ok) { lock = true; b.classList.add('ok'); sfx(true); $('#wt').className = 'ok-tip'; $('#wt').textContent = qTip(it.say.t); await wait(1300); cb(first); }
+        else { first = false; b.classList.add('no'); sfx(false); setTimeout(() => b.classList.remove('no'), 400); $('#wt').textContent = qTip(it.say.t) || 'לא זה. מה השאלה מחפשת?'; }
+      });
+    }, (sc, n) => doneScreen(sc, n, 'אתם יודעים מה כל שאלה מחפשת!'));
+  },
+
+  find(st) {
+    // קודם קוראים את כל הטקסט, ואז שאלה אחרי שאלה
+    stage(`<div class="card fbox">${paperHtml(st)}<div class="fq"><div class="qcard"><div class="qn">${st.paper ? 'ככה זה נראה בספר הלימוד' : 'קודם קוראים'}</div>
+      <div class="qhe" style="font-size:17px">${st.paper ? 'זה דף כמו בבית הספר. קוראים את כל הטקסט פעם אחת, בלי לחפש כלום. אחר כך מגיעות השאלות, ובכל שאלה מוצאים את התשובה בטקסט.' : 'קוראים את הטקסט פעם אחת עד הסוף. אחר כך בכל שאלה מחפשים בטקסט את המשפט שיש בו את התשובה.'}</div></div>
+      <div class="howto">מילה לא מוכרת? לוחצים על "מילה לא מוכרת" ואז על המילה</div>${ftools()}<button class="btn" id="go">קראתי, לשאלות ←</button></div></div>`);
+    wireTools(st);
+    let k = 0;
+    $('#go').onclick = () => { stopAll(); series(st.qs, (q, cb) => qFind(q, st, cb, ++k), (sc, n) => doneScreen(sc, n, st.paper ? 'עניתם על דף שלם כמו בבית הספר!' : 'מצאתם את כל התשובות בטקסט!')); };
+  },
+
+  solo(st) {
+    // כל השאלות על מסך אחד, בלי הקראה ובלי תרגום. בודקים הכל ביחד, ובתשובה שגויה מסמנים בטקסט את המשפט עם התשובה
+    const qs = st.qs, A = qs.map(() => null), ok = qs.map(() => null), helps = new Set(); let round = 0, firstOk = 0;
+    qs.forEach(q => { if (q.kind === 'pick') q._o = shuffle(q.opts); });
+    const ctl = (q, i) => q.kind === 'write'
+      ? `${q.fr ? `<div class="wframe sm">${esc(q.fr).replace(/___/g, '<u>&nbsp;</u>')}</div>` : ''}<input class="inp" data-i="${i}" placeholder="Write here..." autocomplete="off" spellcheck="false">`
+      : `<div class="sopts">${(q.kind === 'tf' ? [['1', '✓ True'], ['0', '✗ False']] : q._o.map(o => [o, o])).map(([v, l]) => `<button class="opt" data-i="${i}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
+    stage(`<div class="card fbox solo">${paperHtml(st)}<div class="fq">
+      <div class="qcard"><div class="qn">🦸 עכשיו לבד</div><div class="qhe" style="font-size:16px">קוראים את הטקסט ועונים על כל השאלות בלי עזרה. כשמסיימים לוחצים "בודקים".</div></div>
+      ${qs.map((q, i) => `<div class="sq" id="q${i}"><div class="sqh"><b>${i + 1}.</b><span class="en">${esc(q.q.t)}</span><button class="hlp" data-i="${i}" title="תרגום השאלה">?</button></div>
+        <div class="sqhe" id="he${i}"></div>${ctl(q, i)}<div class="sqfb" id="fb${i}"></div></div>`).join('')}
+      <div class="ftools"><button class="btn ghost${GLOSS_ON ? ' on' : ''}" id="gls">🔤 ${GLOSS_ON ? 'מילון פועל: לוחצים על מילה' : 'מילה לא מוכרת?'}</button></div>
+      <button class="btn" id="chk" disabled>✓ בודקים</button></div></div>`);
+    $('#gls').onclick = () => { GLOSS_ON = !GLOSS_ON; $('#gls').classList.toggle('on', GLOSS_ON); $('#gls').textContent = '🔤 ' + (GLOSS_ON ? 'מילון פועל: לוחצים על מילה' : 'מילה לא מוכרת?'); };
+    $$('.sn').forEach(s => s.style.cursor = 'text');
+    const ready = () => { $('#chk').disabled = !A.every((a, i) => ok[i] || (a != null && a !== '')); };
+    $$('.hlp').forEach(b => b.onclick = () => { const i = +b.dataset.i; helps.add(i); $('#he' + i).textContent = qs[i].he; });
+    $$('.sopts .opt').forEach(b => b.onclick = () => { const i = +b.dataset.i; if (ok[i]) return;
+      $$(`.sopts .opt[data-i="${i}"]`).forEach(x => x.classList.toggle('sel', x === b)); A[i] = b.dataset.v; $('#q' + i).classList.remove('bad'); ready(); });
+    $$('.sq .inp').forEach(inp => inp.oninput = () => { const i = +inp.dataset.i; A[i] = inp.value.trim(); $('#q' + i).classList.remove('bad'); ready(); });
+    const right = (q, a) => q.kind === 'write' ? (full(q.re).test(norm(a)) && !errMsg(norm(a))) : q.kind === 'tf' ? (a === '1') === q.opts[0] : a === q.opts[0];
+    $('#chk').onclick = () => {
+      round++; $$('.sn').forEach(s => s.classList.remove('hint'));
+      qs.forEach((q, i) => {
+        if (ok[i]) return; const good = right(q, A[i]), box = $('#q' + i), fb = $('#fb' + i);
+        ok[i] = good; if (good && round === 1 && !helps.has(i)) firstOk++;
+        box.classList.toggle('good', good); box.classList.toggle('bad', !good);
+        if (good) { fb.className = 'sqfb ok-tip'; fb.textContent = q.kind === 'write' ? '✓ ' + fixUp(A[i]) : '✓'; box.querySelectorAll('.opt,.inp').forEach(x => x.disabled = true); return; }
+        if (q.kind === 'write') noteErr(errMsg(norm(A[i] || '')));
+        if (round === 1) { fb.className = 'sqfb wrong-tip'; fb.textContent = (q.kind === 'write' && errMsg(norm(A[i] || ''))) || (q.ans != null ? 'עוד לא. המשפט עם התשובה מסומן בצהוב בטקסט. תקנו.' : 'עונים במשפט שלם עם because.');
+          if (q.ans != null) $$('.sn')[q.ans].classList.add('hint'); }
+        else { fb.className = 'sqfb wrong-tip'; fb.innerHTML = 'התשובה: <span class="en">' + esc(q.kind === 'write' ? q.ex : q.kind === 'tf' ? (q.opts[0] ? 'True' : 'False') : q.opts[0]) + '</span>'; ok[i] = 'shown'; box.querySelectorAll('.opt,.inp').forEach(x => x.disabled = true); }
+      });
+      sfx(ok.every(x => x === true));
+      if (ok.every(Boolean)) { $('#chk').outerHTML = `<button class="btn" id="fin">סיימתי ←</button>`; $('#fin').onclick = () => doneScreen(firstOk, qs.length, firstOk === qs.length ? 'הכל נכון, ולבד לגמרי!' : 'עניתם לבד על דף שלם!'); }
+      else { $('#chk').textContent = '✓ בודקים שוב'; ready(); }
+      const bad = $('.sq.bad'); if (bad) bad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+  },
+
+  test(st) {
+    const qs =[...shuffle((st.qs || []).filter(q => q[0] !== 'w')), ...(st.qs || []).filter(q => q[0] === 'w')];
+    series(qs, ([k, x], cb) => k === 'c' ? qChoose(x, cb) : k === 'l' ? qPick(x, cb) : k === 'b' ? qBuild(x, cb) : k === 's' ? qSyll(x, cb) : k === 'f' ? qFind(x.q, x, cb) : qWrite(x, cb), (sc, n) => {
+      const need = Math.ceil(n * (st.pass || .7));
+      if (sc < need) {
+        stage(`<div class="card done-box box"><div class="big">${sc}/${n}</div><h2 style="font-family:var(--hd);margin:0">עוד קצת תרגול ומנסים שוב</h2>
+          <p class="sub">צריך ${need} מתוך ${n} כדי לקבל תעודה. אפשר לחזור לתחנות ולנסות שוב מתי שרוצים.</p><div class="nav"><button class="btn" id="ag">מנסים שוב</button><button class="btn ghost" id="mp">למפה</button></div></div>`);
+        $('#ag').onclick = () => openSt(STI); $('#mp').onclick = () => openMap(CHN); return;
+      }
+      setStars(CHN, st.id, sc / n >= .9 ? 3 : 2); logDay(); sfx(true); confetti(70);
+      const T = certs(); if (!T[CHN] || T[CHN].sc / T[CHN].n <= sc / n) T[CHN] = { sc, n, date: new Date().toLocaleDateString('he-IL') }; store.set('tests', T);
+      const nm = store.get('name', ''), c = D.chapters[CHN - 1];
+      stage(`<div class="card cert"><div style="font-size:54px">🏅</div><h2>${nm ? esc(nm) + ', ' : ''}סיימת את פרק ${CHN}!</h2>
+        <div class="en" style="font:700 24px var(--en)">${esc(c.title)}</div><p class="sub">${sc}/${n} במבחן. ${esc(c.goal)}: יש!</p>
+        <input class="certin" id="cn" placeholder="השם לתעודה" value="${esc(nm)}">
+        <div class="nav"><button class="btn" id="pr">🖨 להדפיס את התעודה</button><button class="btn ghost" id="mp">למפת הפרק</button><button class="btn ghost" id="hm">לכל הפרקים</button></div></div>`);
+      $('#pr').onclick = () => { const v = $('#cn').value.trim(); if (v) store.set('name', v); printCert(CHN); };
+      $('#mp').onclick = () => openMap(CHN); $('#hm').onclick = () => { show('sHome'); renderHome(); };
+    });
+  },
+};
+
+/* ---------- אומרים אחריי: מיקרופון עם זיהוי דיבור, ואם אין אז הקלטה ושמיעה ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recTimer = null, mrec = null;
+function stopRec() { clearTimeout(recTimer); try { rec && rec.abort(); } catch (e) {} rec = null; try { mrec && mrec.state === 'recording' && mrec.stop(); } catch (e) {} }
+function shadowOne(it, cb) {
+  const [o, img] = it; let tries = 0;
+  const target = norm(o.t).split(' ');
+  const draw = (msg = '') => {
+    stage(`<div class="card box"><div class="q">מקשיבים, ואז אומרים בדיוק אותו דבר</div><div class="who"><img src="${IMG(img)}" alt="">${spkBtn('pl')}</div>
+      <div class="shw" id="tx">${kw(o.t)}</div><div class="ok-tip" id="fb">${msg}</div>
+      <div class="row" id="ctl"><button class="mic" id="mic">🎤</button></div><div class="heh" id="hh">${SR ? 'לוחצים על המיקרופון ואומרים את המשפט' : 'לוחצים, אומרים את המשפט, ושומעים את עצמכם'}</div></div>`);
+    $('#pl').onclick = () => say(o, $('#tx'), $('#pl'));
+    $('#mic').onclick = SR ? listen : recordSelf;
+  };
+  const after = (ok, pct) => {
+    tries++;
+    $('#ctl').innerHTML = `<button class="btn ghost" id="ag">🎤 עוד פעם</button><button class="btn" id="nx">הבא</button>`;
+    $('#ag').onclick = () => draw(); $('#nx').onclick = () => cb(ok && tries === 1);
+    if (ok) { sfx(true); $('#fb').className = 'ok-tip'; $('#fb').textContent = pct >= 1 ? 'מושלם! כל המילים.' : 'יפה מאוד!'; }
+    else { $('#fb').className = 'wrong-tip'; $('#fb').textContent = 'חלק מהמילים לא נשמעו. מקשיבים שוב ומנסים.'; if (tries >= 3) $('#nx').textContent = 'ממשיכים'; }
+  };
+  const listen = () => {
+    stopAll(); const mic = $('#mic'); mic.classList.add('live'); $('#hh').textContent = 'מקשיב...';
+    const got = new Set(); rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 3;
+    const mark = () => $$('#tx .kw').forEach((s, i) => s.classList.toggle('got', got.has(i)));
+    rec.onresult = e => {
+      const heard = []; for (const r of e.results) for (const alt of r) heard.push(...norm(alt.transcript).split(' '));
+      const exp = heard.flatMap(w => w === 'im' ? ['i', 'am'] : [w]);
+      target.forEach((w, i) => { if (exp.includes(w)) got.add(i); }); mark();
+    };
+    const end = () => {
+      clearTimeout(recTimer); if (!$('#mic')) return; mic.classList.remove('live');
+      const pct = got.size / target.length; $$('#tx .kw').forEach((s, i) => s.classList.toggle('miss', !got.has(i)));
+      after(pct >= .7, pct);
+    };
+    rec.onend = end; rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { toast('אין אישור למיקרופון'); } };
+    try { rec.start(); } catch (e) { end(); }
+    recTimer = setTimeout(() => { try { rec && rec.stop(); } catch (e) {} }, 7000);
+  };
+  const recordSelf = async () => {
+    stopAll();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); const chunks = [];
+      mrec = new MediaRecorder(stream); mrec.ondataavailable = e => chunks.push(e.data);
+      mrec.onstop = async () => { stream.getTracks().forEach(t => t.stop()); $('#mic') && $('#mic').classList.remove('live');
+        const url = URL.createObjectURL(new Blob(chunks)); $('#hh').textContent = 'ככה זה נשמע אצלכם:'; await guard(AU.play(url)); await wait(300); $('#hh').textContent = 'וככה במקור:'; await say(o, $('#tx')); after(true, 1); };
+      $('#mic').classList.add('live'); $('#hh').textContent = 'מקליט... (לחיצה נוספת עוצרת)'; mrec.start();
+      $('#mic').onclick = () => mrec.state === 'recording' && mrec.stop(); recTimer = setTimeout(() => mrec.state === 'recording' && mrec.stop(), 5000);
+    } catch (e) { after(true, 1); }
+  };
+  draw(); later(() => say(o, $('#tx'), $('#pl')), 300);
+}
+
+renderHome();
+</script>
+</body>
+</html>
