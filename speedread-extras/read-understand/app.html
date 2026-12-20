@@ -382,6 +382,10 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 .who2 img{height:clamp(100px,22vh,190px);object-fit:contain}
 .who2 .sbub{font-size:clamp(22px,4vw,36px)}
 .slhe{text-align:center;color:var(--ink2);font:700 18px var(--hd)}
+@media (max-width:560px){.sl.two{gap:2%}.sl.two .shero{max-width:44%;height:clamp(140px,34vh,260px)}.who2{max-width:54%;min-width:0}.sbub{white-space:normal;font-size:clamp(20px,6.2vw,28px);padding:8px 12px;text-align:center}.who2 .sbub{font-size:clamp(19px,5.6vw,26px)}.who2 img{height:clamp(80px,17vh,140px)}}
+.vslots span{border-bottom-color:var(--ink2)}
+/* יש כבר כפתור יציאה בסרגל העליון, אז הכפתור הצף לא מכסה תחנות */
+html.is-fs .fs-exit{display:none!important}
 .kw.got{color:var(--good)}
 #mic.live{animation:pulse 1s infinite}
 /* המילים של היום */
@@ -1595,6 +1599,17 @@ function shadowOne(it, cb) {
     } catch (e) { after(true, 1); }
   };
   draw(); later(() => say(o, $('#tx'), $('#pl')), 300);
+}
+
+/* בטלפון בתוך האתר: הלחיצה הראשונה פותחת את האפליקציה על כל המסך (אחר כך יוצאים ונכנסים בכפתור) */
+if (FE) {
+  let autoFs = false;
+  const small = () => { try { return Math.min(FE.ownerDocument.defaultView.innerWidth, screen.width) <= 820; } catch (e) { return innerWidth <= 820; } };
+  addEventListener('click', e => {
+    if (autoFs || pseudoFs || !small()) return; autoFs = true;
+    if (e.target.closest('.fs-btn,.fs-exit')) return;
+    setPseudoFs(true);
+  }, true);
 }
 
 renderHome();
